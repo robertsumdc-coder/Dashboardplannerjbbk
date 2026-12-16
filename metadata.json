@@ -1,0 +1,6 @@
+{
+  "name": "Demand Plan Dashboard - DC AHI Jababeka",
+  "description": "Enterprise Supply Chain & Distribution Planning Dashboard untuk monitoring demand plan, volume CBM, analisis wilayah, dan kualitas data DC AHI Jababeka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
