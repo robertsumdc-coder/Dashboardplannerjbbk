@@ -1,0 +1,4548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demand Plan Dashboard - DC AHI Jababeka</title>
+  <meta name="description" content="Enterprise Supply Chain & Distribution Planning Dashboard untuk monitoring demand plan, volume CBM, analisis wilayah, dan kualitas data DC AHI Jababeka." />
+  <meta property="og:title" content="Demand Plan Dashboard - DC AHI Jababeka" />
+  <meta property="og:description" content="Dashboard Demand Plan & Distribution Planning DC AHI Jababeka berbasis data aktual Google Sheets." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES (LIGHT / DARK)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-hover: #F1F5F9;
+      --bg-zebra: #FAFBFD;
+      --bg-sidebar: #0F233C;
+      --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
+      --bg-sidebar-active: rgba(13, 148, 136, 0.22);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-sidebar: #CBD5E1;
+      --text-sidebar-active: #FFFFFF;
+
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --brand-navy: #0F2942;
+      --brand-navy-light: #1E3A5F;
+      --accent-teal: #0D9488;
+      --accent-teal-soft: rgba(13, 148, 136, 0.12);
+      --accent-blue: #2563EB;
+      --accent-blue-soft: rgba(37, 99, 235, 0.12);
+      --accent-orange: #EA580C;
+      --accent-orange-soft: rgba(234, 88, 12, 0.12);
+      --accent-red: #DC2626;
+      --accent-red-soft: rgba(220, 38, 38, 0.12);
+      --accent-green: #16A34A;
+      --accent-green-soft: rgba(22, 163, 74, 0.12);
+      --accent-amber: #D97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --shadow-drawer: -8px 0 28px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-width: 248px;
+      --header-height: 64px;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      --chart-grid: rgba(148, 163, 184, 0.18);
+      --chart-tick: #475569;
+    }
+
+    html.dark {
+      --bg-canvas: #0B1120;
+      --bg-surface: #111827;
+      --bg-subtle: #162032;
+      --bg-hover: #1E293B;
+      --bg-zebra: #131C2E;
+      --bg-sidebar: #070D19;
+      --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+      --bg-sidebar-active: rgba(20, 184, 166, 0.2);
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-sidebar: #94A3B8;
+      --text-sidebar-active: #FFFFFF;
+
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+
+      --brand-navy: #38BDF8;
+      --brand-navy-light: #60A5FA;
+      --accent-teal: #14B8A6;
+      --accent-teal-soft: rgba(20, 184, 166, 0.16);
+      --accent-blue: #3B82F6;
+      --accent-blue-soft: rgba(59, 130, 246, 0.18);
+      --accent-orange: #F97316;
+      --accent-orange-soft: rgba(249, 115, 22, 0.18);
+      --accent-red: #EF4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.18);
+      --accent-green: #22C55E;
+      --accent-green-soft: rgba(34, 197, 94, 0.16);
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.18);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.55);
+
+      --chart-grid: rgba(148, 163, 184, 0.12);
+      --chart-tick: #94A3B8;
+    }
+
+    /* =========================================================================
+       RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       APP SHELL (SIDEBAR + MAIN)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0D9488 0%, #2563EB 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 14px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      padding: 8px 10px 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-sidebar);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background-color var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-sidebar-hover);
+      color: #FFFFFF;
+    }
+
+    .nav-item.active {
+      background: var(--bg-sidebar-active);
+      color: var(--text-sidebar-active);
+      font-weight: 600;
+    }
+
+    .nav-item .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-item.active .nav-icon {
+      color: #2DD4BF;
+      opacity: 1;
+    }
+
+    .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.22);
+      color: #FCA5A5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       TOP HEADER
+       ========================================================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--header-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .page-heading {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .last-updated {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: #0F2942;
+      color: #FFFFFF;
+      border-color: #0F2942;
+    }
+
+    html.dark .btn-primary {
+      background: var(--accent-teal);
+      color: #042F2E;
+      border-color: var(--accent-teal);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #1E3A5F;
+      border-color: #1E3A5F;
+    }
+
+    html.dark .btn-primary:hover {
+      background: #2DD4BF;
+      border-color: #2DD4BF;
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       MAIN CONTENT & GLOBAL FILTER BAR
+       ========================================================================= */
+    .main-content {
+      padding: 20px 24px 36px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-red-soft);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--accent-red);
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    .error-banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .error-banner-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .error-banner-sub {
+      font-size: 12.5px;
+      opacity: 0.9;
+    }
+
+    .filter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      position: relative;
+    }
+
+    .filter-field.field-search {
+      grid-column: span 2;
+    }
+
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-input, .filter-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      width: 100%;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .filter-input:hover, .filter-select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .filter-input:focus, .filter-select:focus {
+      outline: none;
+      border-color: var(--accent-teal);
+      background: var(--bg-surface);
+    }
+
+    /* Multi-select City Dropdown */
+    .multiselect-wrap {
+      position: relative;
+    }
+
+    .multiselect-trigger {
+      height: 36px;
+      width: 100%;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .multiselect-trigger:hover {
+      border-color: var(--border-strong);
+    }
+
+    .multiselect-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .multiselect-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 280px;
+      max-width: calc(100vw - 48px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      z-index: 50;
+      padding: 10px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .multiselect-popover.open {
+      display: flex;
+    }
+
+    .multiselect-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 0 2px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-teal);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 12px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .multiselect-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 6px;
+    }
+
+    .multiselect-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 12.5px;
+      user-select: none;
+    }
+
+    .multiselect-option:hover {
+      background: var(--bg-hover);
+    }
+
+    .multiselect-option input {
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+    }
+
+    .filter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .active-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .filter-summary-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       KPI GRID (9 CARDS)
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card.clickable:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon-navy { background: rgba(15, 41, 66, 0.08); color: var(--brand-navy); }
+    html.dark .kpi-icon-navy { background: rgba(56, 189, 248, 0.14); color: #38BDF8; }
+    .kpi-icon-blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .kpi-icon-teal { background: var(--accent-teal-soft); color: var(--accent-teal); }
+    .kpi-icon-orange { background: var(--accent-orange-soft); color: var(--accent-orange); }
+    .kpi-icon-red { background: var(--accent-red-soft); color: var(--accent-red); }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .kpi-split {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dk-text { color: var(--accent-blue); font-weight: 700; }
+    .lk-text { color: var(--accent-orange); font-weight: 700; }
+    .teal-text { color: var(--accent-teal); font-weight: 700; }
+    .red-text { color: var(--accent-red); font-weight: 700; }
+
+    /* =========================================================================
+       CHART CARDS & GRIDS
+       ========================================================================= */
+    .chart-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .chart-card.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .chart-canvas-wrap.tall {
+      height: 330px;
+    }
+
+    .chart-empty {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-hairline);
+    }
+
+    .chart-empty.visible {
+      display: flex;
+    }
+
+    /* =========================================================================
+       TABLES & BADGES
+       ========================================================================= */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 540px;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+    }
+
+    thead th.sortable:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 120ms ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--bg-zebra);
+    }
+
+    tbody tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      color: var(--text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody td.wrap-cell {
+      white-space: normal;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--border-strong);
+      padding: 10px 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sort-indicator {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 11px;
+      opacity: 0.65;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .badge-dk { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .badge-lk { background: var(--accent-orange-soft); color: var(--accent-orange); }
+    .badge-sidoarjo { background: var(--accent-teal-soft); color: var(--accent-teal); }
+    .badge-direct { background: var(--bg-hover); color: var(--text-secondary); }
+    .badge-flag { background: var(--accent-red-soft); color: var(--accent-red); }
+    .badge-ok { background: var(--accent-green-soft); color: var(--accent-green); }
+    .badge-warn { background: var(--accent-amber-soft); color: var(--accent-amber); }
+
+    .inline-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .inline-bar-track {
+      width: 72px;
+      height: 6px;
+      background: var(--bg-hover);
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .inline-bar-fill {
+      height: 100%;
+      background: var(--accent-teal);
+      border-radius: 3px;
+    }
+
+    .table-pagination {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-select {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    /* =========================================================================
+       QUALITY FLAG FILTER TABS & COMPARISON CARDS
+       ========================================================================= */
+    .segmented-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================================
+       SLIDE-OVER DETAIL DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .detail-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 440px;
+      max-width: 100vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-drawer);
+      z-index: 65;
+      transform: translateX(100%);
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .drawer-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .drawer-stat-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .drawer-stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .drawer-stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text-primary);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+    }
+
+    .kv-row:last-child {
+      border-bottom: none;
+    }
+
+    .kv-key {
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       SKELETON LOADING
+       ========================================================================= */
+    .skeleton-block {
+      background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--bg-hover) 50%, var(--bg-subtle) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+      border-radius: var(--radius-sm);
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .loading-overlay {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loading-overlay.visible {
+      display: flex;
+    }
+
+    .page-view {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1200px) {
+      .filter-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .filter-field.field-search {
+        grid-column: span 2;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .chart-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-header {
+        padding: 0 14px;
+      }
+      .last-updated {
+        display: none;
+      }
+      .main-content {
+        padding: 14px 14px 28px;
+      }
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-field.field-search {
+        grid-column: span 2;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-label-hide-sm {
+        display: none;
+      }
+    }
+
+    /* =========================================================================
+       PRINT STYLES
+       ========================================================================= */
+    @media print {
+      .sidebar, .sidebar-backdrop, .menu-toggle, .header-actions, .filter-card,
+      .table-pagination, .table-toolbar-actions, .detail-drawer, .drawer-backdrop {
+        display: none !important;
+      }
+      .main-wrapper {
+        margin-left: 0 !important;
+      }
+      .top-header {
+        position: static !important;
+        border-bottom: 2px solid #000 !important;
+      }
+      .kpi-card, .chart-card, .table-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">DC AHI Jababeka</div>
+          <div class="brand-sub">Demand &amp; Distribution Plan</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Menu Utama</div>
+        <button class="nav-item active" data-page="overview" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="wilayah" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Analisis Wilayah</span>
+        </button>
+        <button class="nav-item" data-page="sidoarjo" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+          <span>Cover Sidoarjo</span>
+        </button>
+        <button class="nav-item" data-page="detail" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+          <span>Data Detail</span>
+        </button>
+        <button class="nav-item" data-page="quality" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span>Data Quality</span>
+          <span id="navFlagBadge" class="nav-count hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebarSyncStatus">Auto-refresh tiap 60 detik</div>
+        <div id="sidebarRowCount" class="tabular-nums">Menunggu data...</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Buka menu navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-heading">Demand Plan Dashboard - DC AHI Jababeka</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="lastUpdatedLabel" class="last-updated tabular-nums">Last updated: -</span>
+          <button id="refreshBtn" class="btn btn-primary" type="button" title="Muat ulang data dari Google Sheets">
+            <svg id="refreshIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            <span class="btn-label-hide-sm">Refresh</span>
+          </button>
+          <button id="themeToggleBtn" class="btn btn-icon" type="button" aria-label="Ubah tema gelap/terang" title="Ubah tema gelap/terang">
+            <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Fetch Error Banner -->
+        <div id="errorBanner" class="error-banner" role="alert">
+          <div class="error-banner-text">
+            <div class="error-banner-title">Pastikan Google Sheet di-share 'Anyone with the link - Viewer'</div>
+            <div id="errorDetail" class="error-banner-sub">Gagal mengambil data dari Google Sheets.</div>
+          </div>
+          <button id="retryBtn" class="btn" type="button">Coba lagi</button>
+        </div>
+
+        <!-- Global Filter Bar -->
+        <section class="filter-card" aria-label="Filter Global">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label class="filter-label" for="filterPeriode">Periode</label>
+              <select id="filterPeriode" class="filter-select">
+                <option value="ALL">Semua Periode</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterArea">Area</label>
+              <select id="filterArea" class="filter-select">
+                <option value="ALL">Semua Area</option>
+                <option value="DK">DK (Dalam Kota)</option>
+                <option value="LK">LK (Luar Kota)</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <span class="filter-label">City (Multi-select)</span>
+              <div class="multiselect-wrap" id="cityMultiselect">
+                <button id="cityTriggerBtn" class="multiselect-trigger" type="button" aria-expanded="false">
+                  <span id="cityTriggerLabel" class="multiselect-trigger-text">Semua City</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="cityPopover" class="multiselect-popover">
+                  <input id="citySearchInput" class="filter-input" type="text" placeholder="Cari kota..." autocomplete="off" />
+                  <div class="multiselect-actions">
+                    <button id="citySelectAllBtn" class="link-btn" type="button">Pilih tampil</button>
+                    <button id="cityClearBtn" class="link-btn" type="button">Hapus pilihan</button>
+                  </div>
+                  <div id="cityOptionsList" class="multiselect-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterWilayah">Wilayah</label>
+              <select id="filterWilayah" class="filter-select">
+                <option value="ALL">Semua Wilayah</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterTipe">Tipe Tujuan</label>
+              <select id="filterTipe" class="filter-select">
+                <option value="ALL">Semua Tipe</option>
+                <option value="Store">Store (ST)</option>
+                <option value="Warehouse">Warehouse (WH)</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterBrand">Brand / Format</label>
+              <select id="filterBrand" class="filter-select">
+                <option value="ALL">Semua Brand</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterCover">Cover Route</label>
+              <select id="filterCover" class="filter-select">
+                <option value="ALL">Semua Route</option>
+              </select>
+            </div>
+
+            <div class="filter-field field-search">
+              <label class="filter-label" for="filterSearch">Cari Ship to / Nama Toko</label>
+              <input id="filterSearch" class="filter-input" type="search" placeholder="Contoh: A557, SUKABUMI, AZKO..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="filter-footer">
+            <div id="activeFilterChips" class="active-chips">
+              <span class="filter-summary-text">Menampilkan seluruh data aktual terfilter.</span>
+            </div>
+            <button id="resetFilterBtn" class="btn" type="button">Reset Filter</button>
+          </div>
+        </section>
+
+        <!-- Loading Skeleton (shown during initial load) -->
+        <section id="loadingSkeleton" class="loading-overlay visible" aria-label="Memuat data">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+          </div>
+          <div class="chart-grid-2">
+            <div class="chart-card"><div class="skeleton-block" style="height:280px;width:100%"></div></div>
+            <div class="chart-card"><div class="skeleton-block" style="height:280px;width:100%"></div></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 1: OVERVIEW
+             =============================================================== -->
+        <section id="page-overview" class="page-view fade-in">
+          <!-- 9 KPI Cards -->
+          <div class="kpi-grid" id="kpiGrid">
+            <!-- 1. Total Tujuan -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Tujuan (Ship to Unik)</span>
+                <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </span>
+              </div>
+              <div id="kpiTotalTujuan" class="kpi-value tabular-nums">-</div>
+              <div id="kpiTotalTujuanSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 2. Total Orderkey -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Orderkey</span>
+                <span class="kpi-icon-box kpi-icon-blue" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="6" height="4" x="9" y="3" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+                </span>
+              </div>
+              <div id="kpiTotalOrderkey" class="kpi-value tabular-nums">-</div>
+              <div id="kpiTotalOrderkeySub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 3. Total CBM -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total CBM</span>
+                <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </span>
+              </div>
+              <div id="kpiTotalCbm" class="kpi-value tabular-nums">-</div>
+              <div id="kpiTotalCbmSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 4. Rata-rata CBM per Tujuan -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Rata-rata CBM per Tujuan</span>
+                <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                </span>
+              </div>
+              <div id="kpiAvgCbmTujuan" class="kpi-value tabular-nums">-</div>
+              <div id="kpiAvgCbmTujuanSub" class="kpi-sub tabular-nums">Total CBM dibagi jumlah Ship to unik</div>
+            </div>
+
+            <!-- 5. Rata-rata CBM per Orderkey -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Rata-rata CBM per Orderkey</span>
+                <span class="kpi-icon-box kpi-icon-blue" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </span>
+              </div>
+              <div id="kpiAvgCbmOrder" class="kpi-value tabular-nums">-</div>
+              <div id="kpiAvgCbmOrderSub" class="kpi-sub tabular-nums">Densitas volume per orderkey</div>
+            </div>
+
+            <!-- 6. DK vs LK -->
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Dalam Kota (DK) vs Luar Kota (LK)</span>
+                <span class="kpi-icon-box kpi-icon-orange" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                </span>
+              </div>
+              <div id="kpiDkLk" class="kpi-value kpi-split tabular-nums">-</div>
+              <div id="kpiDkLkSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 7. Total CBM Cover DC Sidoarjo -->
+            <div class="kpi-card clickable" data-jump="sidoarjo" title="Klik untuk lihat halaman Cover Sidoarjo">
+              <div class="kpi-top">
+                <span class="kpi-label">Total CBM Cover DC Sidoarjo</span>
+                <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </span>
+              </div>
+              <div id="kpiCoverCbm" class="kpi-value teal-text tabular-nums">-</div>
+              <div id="kpiCoverCbmSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 8. Jumlah Kota / Wilayah Unik -->
+            <div class="kpi-card clickable" data-jump="wilayah" title="Klik untuk lihat Analisis Wilayah">
+              <div class="kpi-top">
+                <span class="kpi-label">Jumlah Kota / Wilayah Unik</span>
+                <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+              </div>
+              <div id="kpiCityCount" class="kpi-value tabular-nums">-</div>
+              <div id="kpiCityCountSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <!-- 9. Jumlah Data Quality Flag -->
+            <div class="kpi-card clickable" data-jump="quality" title="Klik untuk lihat daftar Data Quality Flag">
+              <div class="kpi-top">
+                <span class="kpi-label">Data Quality Flag</span>
+                <span class="kpi-icon-box kpi-icon-red" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </span>
+              </div>
+              <div id="kpiFlagCount" class="kpi-value red-text tabular-nums">-</div>
+              <div id="kpiFlagCountSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+          </div>
+
+          <!-- Chart 9: Multi-Period Trend (only displayed if >1 period in filteredData) -->
+          <div id="trendChartCard" class="chart-card full-span hidden">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tren Total CBM &amp; Orderkey per Periode</h2>
+                <div class="card-subtitle">Perbandingan volume pengiriman (CBM) dan jumlah Orderkey lintas periode bulan</div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartTrend"></canvas>
+              <div id="emptyChartTrend" class="chart-empty">Belum ada data</div>
+            </div>
+          </div>
+
+          <!-- Charts 1 & 2: Donut Proporsi DK vs LK & Cover Sidoarjo vs Direct -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Proporsi CBM: Dalam Kota (DK) vs Luar Kota (LK)</h2>
+                  <div class="card-subtitle">Distribusi volume CBM berdasarkan klasifikasi Area</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartDkLk"></canvas>
+                <div id="emptyChartDkLk" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Proporsi CBM: Cover DC Sidoarjo vs Direct Jababeka</h2>
+                  <div class="card-subtitle">Alokasi volume berdasarkan rute cover distribusi</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartCover"></canvas>
+                <div id="emptyChartCover" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts 3 & 4: Top 10 City & Top 10 Tujuan -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top 10 City Berdasarkan Total CBM</h2>
+                  <div class="card-subtitle">Kota/wilayah tujuan dengan permintaan volume CBM terbesar</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap tall">
+                <canvas id="chartTopCity"></canvas>
+                <div id="emptyChartTopCity" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top 10 Tujuan (Ship to Name) Berdasarkan CBM</h2>
+                  <div class="card-subtitle">Akumulasi total CBM per tujuan pada data terfilter</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap tall">
+                <canvas id="chartTopDest"></canvas>
+                <div id="emptyChartTopDest" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 5: Dual-axis CBM & Orderkey per Wilayah -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">CBM dan Orderkey per Wilayah (Region)</h2>
+                <div class="card-subtitle">Dua sumbu: batang kiri untuk Total CBM (m³) dan batang kanan untuk Total Orderkey</div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap tall">
+              <canvas id="chartRegionDual"></canvas>
+              <div id="emptyChartRegionDual" class="chart-empty">Belum ada data</div>
+            </div>
+          </div>
+
+          <!-- Chart 6: CBM per Brand & per Tipe Tujuan -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">CBM per Brand / Format Toko</h2>
+                  <div class="card-subtitle">Perbandingan volume CBM berdasarkan format toko (AHI, AZKO, ATARU, AHI EXPRESS)</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartBrand"></canvas>
+                <div id="emptyChartBrand" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">CBM per Tipe Tujuan (Store vs Warehouse)</h2>
+                  <div class="card-subtitle">Perbandingan volume berdasarkan awalan tujuan ST (Store), WH (Warehouse), dan Lainnya</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartTipeTujuan"></canvas>
+                <div id="emptyChartTipeTujuan" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts 7 & 8: Bucket Histogram & Scatter Outlier -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Distribusi Ukuran Tujuan (Bucket CBM)</h2>
+                  <div class="card-subtitle">Jumlah tujuan unik berdasarkan total volume CBM (0–1, 1–5, 5–10, 10–20, &gt;20 m³)</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartBucket"></canvas>
+                <div id="emptyChartBucket" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Korelasi Orderkey vs CBM per Tujuan (Outlier Highlight)</h2>
+                  <div class="card-subtitle">Setiap titik mewakili satu tujuan unik; warna merah menandai titik outlier</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartScatter"></canvas>
+                <div id="emptyChartScatter" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 2: ANALISIS WILAYAH
+             =============================================================== -->
+        <section id="page-wilayah" class="page-view fade-in">
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Distribusi CBM per Wilayah (Region)</h2>
+                  <div class="card-subtitle">Perbandingan total CBM dan Orderkey antar kelompok wilayah</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap tall">
+                <canvas id="chartWilayahPageRegion"></canvas>
+                <div id="emptyChartWilayahPageRegion" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top 10 City Berdasarkan Total CBM</h2>
+                  <div class="card-subtitle">Konsentrasi demand pada 10 kota tujuan utama</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap tall">
+                <canvas id="chartWilayahPageCity"></canvas>
+                <div id="emptyChartWilayahPageCity" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Ringkasan Distribusi per City</h2>
+                <div class="card-subtitle">Jumlah tujuan unik, total Orderkey, total CBM, dan kontribusi (%) terhadap total terfilter</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <input id="cityTableSearch" class="filter-input" style="width:210px" type="search" placeholder="Cari City / Wilayah..." />
+                <button id="exportCityCsvBtn" class="btn" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-city-sort="city">City <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-sort="wilayah">Wilayah <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-sort="destCount">Jumlah Tujuan <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-sort="orderkey">Total Orderkey <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-sort="cbm">Total CBM <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-sort="share">% Kontribusi <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="citySummaryBody"></tbody>
+                <tfoot id="citySummaryFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 3: COVER SIDOARJO
+             =============================================================== -->
+        <section id="page-sidoarjo" class="page-view fade-in">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Cover DC Sidoarjo — Tujuan &amp; Volume</span>
+                <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </span>
+              </div>
+              <div id="sdjCbm" class="kpi-value teal-text tabular-nums">-</div>
+              <div id="sdjSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Direct Jababeka — Tujuan &amp; Volume</span>
+                <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </span>
+              </div>
+              <div id="directCbm" class="kpi-value tabular-nums">-</div>
+              <div id="directSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Rasio Cover Sidoarjo vs Direct</span>
+                <span class="kpi-icon-box kpi-icon-orange" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </span>
+              </div>
+              <div id="sdjShareRatio" class="kpi-value tabular-nums">-</div>
+              <div id="sdjShareSub" class="kpi-sub tabular-nums">-</div>
+            </div>
+          </div>
+
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Perbandingan Cover DC Sidoarjo vs Direct Jababeka</h2>
+                  <div class="card-subtitle">Total CBM dan Total Orderkey antar jalur distribusi</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartSidoarjoCompare"></canvas>
+                <div id="emptyChartSidoarjoCompare" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top City Tujuan Cover DC Sidoarjo (CBM)</h2>
+                  <div class="card-subtitle">Distribusi kota tujuan yang di-cover oleh DC Sidoarjo</div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartSidoarjoCities"></canvas>
+                <div id="emptyChartSidoarjoCities" class="chart-empty">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Daftar Tujuan Cover DC Sidoarjo (Agregasi per Ship to)</h2>
+                <div class="card-subtitle">Seluruh tujuan dengan kolom COVER = SIDOARJO pada data terfilter</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <button id="exportSidoarjoCsvBtn" class="btn" type="button">Export CSV Sidoarjo</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sdj-sort="shipTo">Ship to <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-sdj-sort="shipToName">Ship to Name <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-sdj-sort="city">City <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-sdj-sort="wilayah">Wilayah <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-sdj-sort="brand">Brand <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-sdj-sort="rowCount">Jml Baris <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-sdj-sort="orderkey">Total Orderkey <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-sdj-sort="cbm">Total CBM <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-sdj-sort="share">% dari Cover <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="sidoarjoTableBody"></tbody>
+                <tfoot id="sidoarjoTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 4: DATA DETAIL
+             =============================================================== -->
+        <section id="page-detail" class="page-view fade-in">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Tabel Data Detail Lengkap</h2>
+                <div class="card-subtitle">Klik salah satu baris untuk membuka panel ringkasan &amp; peringkat tujuan</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <button id="exportDetailCsvBtn" class="btn btn-primary" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-detail-sort="shipTo">Ship to <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="shipToName">Ship to Name <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="city">City <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="wilayah">Wilayah <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="tipeTujuan">Tipe Tujuan <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="brand">Brand <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="owner">Owner <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="typeOrder">Type Order <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="area">Area <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-detail-sort="orderkey">Total Orderkey <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-detail-sort="externorderkey">Total Externorderkey <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-detail-sort="cbm">CBM <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-detail-sort="cbmPerOrderkey">CBM / Orderkey <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="periodTimestamp">Periode <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="dcName">DC Name <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="coverRoute">Cover Route <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-detail-sort="flagCount">Flag <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+                <tfoot id="detailTableFoot"></tfoot>
+              </table>
+            </div>
+
+            <div class="table-pagination">
+              <div id="detailPageInfo" class="tabular-nums">Menampilkan 0 baris</div>
+              <div class="pagination-controls">
+                <label for="detailPageSize">Baris:</label>
+                <select id="detailPageSize" class="page-select">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="detailPrevBtn" class="btn" type="button">Sebelumnya</button>
+                <span id="detailPageNum" class="tabular-nums">Hal 1 / 1</span>
+                <button id="detailNextBtn" class="btn" type="button">Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 5: DATA QUALITY
+             =============================================================== -->
+        <section id="page-quality" class="page-view fade-in">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">CBM = 0</span>
+                <span class="kpi-icon-box kpi-icon-red" aria-hidden="true">0</span>
+              </div>
+              <div id="dqCountZero" class="kpi-value tabular-nums">-</div>
+              <div class="kpi-sub">Baris dengan volume CBM nol</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Orderkey = 1 &amp; CBM &gt; 3</span>
+                <span class="kpi-icon-box kpi-icon-orange" aria-hidden="true">!</span>
+              </div>
+              <div id="dqCountAnomaly" class="kpi-value tabular-nums">-</div>
+              <div class="kpi-sub">Anomali volume tidak wajar per orderkey</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Orderkey &ne; Externorderkey</span>
+                <span class="kpi-icon-box kpi-icon-red" aria-hidden="true">&ne;</span>
+              </div>
+              <div id="dqCountDiff" class="kpi-value tabular-nums">-</div>
+              <div class="kpi-sub">Selisih jumlah orderkey dan externorderkey</div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Daftar Baris dengan Data Quality Flag</h2>
+                <div class="card-subtitle">Klik baris untuk memeriksa detail tujuan terkait</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <div class="segmented-tabs" id="dqFilterTabs">
+                  <button class="seg-btn active" data-dq-filter="ALL" type="button">Semua Flag</button>
+                  <button class="seg-btn" data-dq-filter="CBM_ZERO" type="button">CBM = 0</button>
+                  <button class="seg-btn" data-dq-filter="CBM_ANOMALY" type="button">Orderkey=1 &amp; CBM&gt;3</button>
+                  <button class="seg-btn" data-dq-filter="ORDER_DIFF" type="button">Selisih Order</button>
+                  <button class="seg-btn" data-dq-filter="CITY_EMPTY" type="button">City Kosong</button>
+                </div>
+                <button id="exportQualityCsvBtn" class="btn" type="button">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ship to</th>
+                    <th>Ship to Name</th>
+                    <th>City</th>
+                    <th>Periode</th>
+                    <th>Area</th>
+                    <th class="num">Orderkey</th>
+                    <th class="num">Externorderkey</th>
+                    <th class="num">Selisih</th>
+                    <th class="num">CBM</th>
+                    <th>Flag</th>
+                    <th>Penjelasan Masalah</th>
+                  </tr>
+                </thead>
+                <tbody id="qualityTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-pagination">
+              <div id="qualityPageInfo" class="tabular-nums">Menampilkan 0 baris</div>
+              <div class="pagination-controls">
+                <label for="qualityPageSize">Baris:</label>
+                <select id="qualityPageSize" class="page-select">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="qualityPrevBtn" class="btn" type="button">Sebelumnya</button>
+                <span id="qualityPageNum" class="tabular-nums">Hal 1 / 1</span>
+                <button id="qualityNextBtn" class="btn" type="button">Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Row Detail Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="detailDrawer" class="detail-drawer" aria-label="Detail Tujuan">
+    <div class="drawer-header">
+      <div>
+        <div id="drawerShipTo" class="header-meta tabular-nums">-</div>
+        <h2 id="drawerTitle" class="card-title" style="margin-top:2px">-</h2>
+      </div>
+      <button id="closeDrawerBtn" class="btn btn-icon" type="button" aria-label="Tutup panel detail">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. CONFIG (MUDAH DIEDIT SESUAI KEBUTUHAN OPERASIONAL)
+         ===================================================================== */
+      const CONFIG = {
+        SHEET_ID: '1BtUKJIF_W77GKxDrlrlZC-KkgAA-cl61ngs1g944QTo',
+        SHEET_NAME: 'Sheet1',
+        get CSV_URL() {
+          return `https://docs.google.com/spreadsheets/d/${this.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(this.SHEET_NAME)}`;
+        },
+        REFRESH_INTERVAL_MS: 60000,
+        TIMEZONE: 'Asia/Jakarta',
+        COVER_LABELS: {
+          SIDOARJO: 'Cover DC Sidoarjo',
+          DIRECT: 'Direct Jababeka',
+          TUTUP: 'Tutup'
+        },
+        CBM_BUCKETS: [
+          { key: '0-1', label: '0–1 m³', min: 0, max: 1, inclusiveMax: true },
+          { key: '1-5', label: '1–5 m³', min: 1, max: 5, inclusiveMax: true },
+          { key: '5-10', label: '5–10 m³', min: 5, max: 10, inclusiveMax: true },
+          { key: '10-20', label: '10–20 m³', min: 10, max: 20, inclusiveMax: true },
+          { key: '>20', label: '>20 m³', min: 20, max: Infinity, inclusiveMax: true }
+        ],
+        REGION_MAP: {
+          // Jabodetabek
+          'JAKARTA': 'Jabodetabek',
+          'JAKARTA BARAT': 'Jabodetabek',
+          'JAKARTA PUSAT': 'Jabodetabek',
+          'JAKARTA SELATAN': 'Jabodetabek',
+          'JAKARTA TIMUR': 'Jabodetabek',
+          'JAKARTA UTARA': 'Jabodetabek',
+          'BOGOR': 'Jabodetabek',
+          'KAB. BOGOR': 'Jabodetabek',
+          'DEPOK': 'Jabodetabek',
+          'TANGERANG': 'Jabodetabek',
+          'TANGERANG SELATAN': 'Jabodetabek',
+          'BINTARO': 'Jabodetabek',
+          'BEKASI': 'Jabodetabek',
+          'CIKARANG BARAT': 'Jabodetabek',
+          'CIKARANG SELATAN': 'Jabodetabek',
+
+          // Jawa Barat (termasuk koridor Banten)
+          'BANDUNG': 'Jawa Barat',
+          'BANDUNG BARAT': 'Jawa Barat',
+          'CIMAHI': 'Jawa Barat',
+          'CIANJUR': 'Jawa Barat',
+          'CIREBON': 'Jawa Barat',
+          'GARUT': 'Jawa Barat',
+          'INDRAMAYU': 'Jawa Barat',
+          'KARAWANG': 'Jawa Barat',
+          'KUNINGAN': 'Jawa Barat',
+          'PURWAKARTA': 'Jawa Barat',
+          'SUKABUMI': 'Jawa Barat',
+          'SUMEDANG': 'Jawa Barat',
+          'TASIKMALAYA': 'Jawa Barat',
+          'BANTEN': 'Jawa Barat',
+          'SERANG': 'Jawa Barat',
+          'LEBAK': 'Jawa Barat',
+          'PANDEGLANG': 'Jawa Barat',
+
+          // Jawa Tengah / DIY / Jatim
+          'BANYUMAS': 'Jawa Tengah/DIY/Jatim',
+          'CILACAP': 'Jawa Tengah/DIY/Jatim',
+          'JEPARA': 'Jawa Tengah/DIY/Jatim',
+          'KEBUMEN': 'Jawa Tengah/DIY/Jatim',
+          'KUDUS': 'Jawa Tengah/DIY/Jatim',
+          'MAGELANG': 'Jawa Tengah/DIY/Jatim',
+          'PEKALONGAN': 'Jawa Tengah/DIY/Jatim',
+          'SEMARANG': 'Jawa Tengah/DIY/Jatim',
+          'SOLO': 'Jawa Tengah/DIY/Jatim',
+          'SURAKARTA': 'Jawa Tengah/DIY/Jatim',
+          'TEGAL': 'Jawa Tengah/DIY/Jatim',
+          'YOGYA': 'Jawa Tengah/DIY/Jatim',
+          'YOGYAKARTA': 'Jawa Tengah/DIY/Jatim',
+          'BANYUWANGI': 'Jawa Tengah/DIY/Jatim',
+          'GRESIK': 'Jawa Tengah/DIY/Jatim',
+          'JEMBER': 'Jawa Tengah/DIY/Jatim',
+          'KEDIRI': 'Jawa Tengah/DIY/Jatim',
+          'MADIUN': 'Jawa Tengah/DIY/Jatim',
+          'MALANG': 'Jawa Tengah/DIY/Jatim',
+          'MOJOKERTO': 'Jawa Tengah/DIY/Jatim',
+          'PASURUAN': 'Jawa Tengah/DIY/Jatim',
+          'SIDOARJO': 'Jawa Tengah/DIY/Jatim',
+          'SURABAYA': 'Jawa Tengah/DIY/Jatim',
+          'TUBAN': 'Jawa Tengah/DIY/Jatim',
+
+          // Sumatera
+          'ACEH': 'Sumatera',
+          'BANDA ACEH': 'Sumatera',
+          'BANDAR LAMPUNG': 'Sumatera',
+          'BATAM': 'Sumatera',
+          'BENGKULU': 'Sumatera',
+          'BUKIT TINGGI': 'Sumatera',
+          'BUKITTINGGI': 'Sumatera',
+          'DUMAI': 'Sumatera',
+          'JAMBI': 'Sumatera',
+          'LABUHANBATU': 'Sumatera',
+          'LAMPUNG': 'Sumatera',
+          'MEDAN': 'Sumatera',
+          'PADANG': 'Sumatera',
+          'PALEMBANG': 'Sumatera',
+          'PANGKALPINANG': 'Sumatera',
+          'PEKANBARU': 'Sumatera',
+          'PEMATANG SIANTAR': 'Sumatera',
+          'PRABUMULIH': 'Sumatera',
+          'TANJUNG PINANG': 'Sumatera',
+
+          // Kalimantan
+          'BALIKPAPAN': 'Kalimantan',
+          'BANJARBARU': 'Kalimantan',
+          'BANJARMASIN': 'Kalimantan',
+          'BERAU': 'Kalimantan',
+          'BONTANG': 'Kalimantan',
+          'KALIMANTAN1': 'Kalimantan',
+          'KALIMANTAN3': 'Kalimantan',
+          'PALANGKA RAYA': 'Kalimantan',
+          'PONTIANAK': 'Kalimantan',
+          'SAMARINDA': 'Kalimantan',
+          'SINGKAWANG': 'Kalimantan',
+          'TANAH BUMBU': 'Kalimantan',
+          'TARAKAN': 'Kalimantan',
+
+          // Sulawesi
+          'BAUBAU': 'Sulawesi',
+          'BITUNG': 'Sulawesi',
+          'GORONTALO': 'Sulawesi',
+          'KENDARI': 'Sulawesi',
+          'KOLAKA': 'Sulawesi',
+          'MAKASSAR': 'Sulawesi',
+          'MANADO': 'Sulawesi',
+          'PALOPO': 'Sulawesi',
+          'PALU': 'Sulawesi',
+          'PAREPARE': 'Sulawesi',
+          'SULAWESI SELATAN': 'Sulawesi',
+          'TOMOHON': 'Sulawesi',
+
+          // Bali-Nusa Tenggara
+          'BALI': 'Bali-Nusa Tenggara',
+          'DENPASAR': 'Bali-Nusa Tenggara',
+          'KUTA': 'Bali-Nusa Tenggara',
+          'MATARAM': 'Bali-Nusa Tenggara',
+          'NUSA TENGGARA BARAT': 'Bali-Nusa Tenggara',
+          'NUSA TENGGARA TIMUR': 'Bali-Nusa Tenggara',
+          'SINGARAJA': 'Bali-Nusa Tenggara',
+          'TABANAN': 'Bali-Nusa Tenggara',
+
+          // Maluku-Papua
+          'JAYAPURA': 'Maluku-Papua',
+          'MALUKU': 'Maluku-Papua',
+          'MIMIKA': 'Maluku-Papua',
+          'SORONG': 'Maluku-Papua',
+          'TERNATE': 'Maluku-Papua'
+        }
+      };
+
+      const MONTH_NAMES_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      /* =====================================================================
+         2. APPLICATION STATE (SINGLE SOURCE OF TRUTH)
+         ===================================================================== */
+      const state = {
+        rawRows: [],
+        filteredRows: [],
+        activePage: 'overview',
+        isLoading: true,
+        isRefreshing: false,
+        lastUpdated: null,
+        filters: {
+          periode: 'ALL',
+          area: 'ALL',
+          cities: new Set(),
+          wilayah: 'ALL',
+          tipeTujuan: 'ALL',
+          brand: 'ALL',
+          coverRoute: 'ALL',
+          search: ''
+        },
+        detailTable: {
+          sortKey: 'cbm',
+          sortDir: 'desc',
+          page: 1,
+          pageSize: 25
+        },
+        cityTable: {
+          sortKey: 'cbm',
+          sortDir: 'desc',
+          search: ''
+        },
+        sidoarjoTable: {
+          sortKey: 'cbm',
+          sortDir: 'desc'
+        },
+        qualityTable: {
+          flagFilter: 'ALL',
+          page: 1,
+          pageSize: 25
+        },
+        charts: {},
+        refreshTimer: null
+      };
+
+      /* =====================================================================
+         3. NUMBER, DATE & TEXT UTILITIES (FORMAT INDONESIA)
+         ===================================================================== */
+      const fmtInt = (val) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number.isFinite(val) ? val : 0);
+      const fmtDec = (val, digits = 2) => new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(Number.isFinite(val) ? val : 0);
+      const fmtPct = (val) => fmtDec(Number.isFinite(val) ? val : 0, 1) + '%';
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseNumber(val) {
+        if (val === null || val === undefined) return 0;
+        let s = String(val).trim();
+        if (!s || s === '-' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan') return 0;
+        s = s.replace(/\s+/g, '');
+
+        const hasComma = s.includes(',');
+        const hasDot = s.includes('.');
+
+        if (hasComma && hasDot) {
+          // Pemisah desimal adalah karakter terakhir yang muncul
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          const commaCount = (s.match(/,/g) || []).length;
+          if (commaCount > 1) {
+            s = s.replace(/,/g, '');
+          } else {
+            s = s.replace(',', '.');
+          }
+        } else if (hasDot) {
+          const dotCount = (s.match(/\./g) || []).length;
+          if (dotCount > 1) {
+            s = s.replace(/\./g, '');
+          }
+        }
+
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function detectSlashDateOrder(dateStrings) {
+        let sawFirstOver12 = false;
+        let sawSecondOver12 = false;
+        for (let i = 0; i < dateStrings.length; i++) {
+          const s = dateStrings[i];
+          if (!s || !s.includes('/')) continue;
+          const parts = s.split('/');
+          if (parts.length !== 3) continue;
+          const a = parseInt(parts[0], 10);
+          const b = parseInt(parts[1], 10);
+          if (a > 12) sawFirstOver12 = true;
+          if (b > 12) sawSecondOver12 = true;
+          if (sawFirstOver12 && !sawSecondOver12) return 'DMY';
+          if (sawSecondOver12 && !sawFirstOver12) return 'MDY';
+        }
+        return sawFirstOver12 && !sawSecondOver12 ? 'DMY' : 'MDY';
+      }
+
+      function parseDate(val, slashMode = 'MDY') {
+        const raw = String(val ?? '').trim();
+        if (!raw) return null;
+
+        let year = 0, month = 0, day = 0;
+
+        // Format Google Date(y,m,d) (m = 0-indexed)
+        const gvizMatch = raw.match(/^Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/i);
+        if (gvizMatch) {
+          year = parseInt(gvizMatch[1], 10);
+          month = parseInt(gvizMatch[2], 10) + 1;
+          day = parseInt(gvizMatch[3], 10);
+        } else if (/^\d{4}-\d{1,2}-\d{1,2}/.test(raw)) {
+          // Format YYYY-MM-DD
+          const p = raw.slice(0, 10).split('-');
+          year = parseInt(p[0], 10);
+          month = parseInt(p[1], 10);
+          day = parseInt(p[2], 10);
+        } else if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(raw)) {
+          const p = raw.split('/');
+          const a = parseInt(p[0], 10);
+          const b = parseInt(p[1], 10);
+          let y = parseInt(p[2], 10);
+          if (y < 100) y += 2000;
+          year = y;
+
+          if (a > 12) {
+            day = a; month = b;
+          } else if (b > 12) {
+            month = a; day = b;
+          } else if (slashMode === 'DMY') {
+            day = a; month = b;
+          } else {
+            month = a; day = b;
+          }
+        } else {
+          const d = new Date(raw);
+          if (!Number.isNaN(d.getTime())) {
+            year = d.getFullYear();
+            month = d.getMonth() + 1;
+            day = d.getDate();
+          }
+        }
+
+        if (!year || month < 1 || month > 12 || day < 1 || day > 31) {
+          return null;
+        }
+
+        const mm = String(month).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        return {
+          raw,
+          year,
+          month,
+          day,
+          periodKey: `${year}-${mm}`,
+          periodLabel: `${MONTH_NAMES_ID[month - 1]} ${year}`,
+          dateLabel: `${dd} ${MONTH_NAMES_ID[month - 1]} ${year}`,
+          timestamp: Date.UTC(year, month - 1, day)
+        };
+      }
+
+      /* =====================================================================
+         4. CSV PARSER MANUAL (TANPA LIBRARY EKSTERNAL)
+         ===================================================================== */
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        const len = text.length;
+
+        for (let i = 0; i < len; i++) {
+          const ch = text[i];
+
+          if (inQuotes) {
+            if (ch === '"') {
+              if (i + 1 < len && text[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r') {
+              if (i + 1 < len && text[i + 1] === '\n') i++;
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else if (ch === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        return rows;
+      }
+
+      /* =====================================================================
+         5. NORMALISASI DATA & KOLOM TURUNAN
+         ===================================================================== */
+      function deriveTipeTujuan(shipToName) {
+        const up = shipToName.toUpperCase();
+        if (/^ST(\b|\s|\.)/.test(up)) return 'Store';
+        if (/^WH(\b|\s|\.)/.test(up)) return 'Warehouse';
+        return 'Lainnya';
+      }
+
+      function deriveBrand(shipToName) {
+        const up = shipToName.toUpperCase();
+        if (/\bATARU\b/.test(up)) return 'ATARU';
+        if (/\bAZKO\b/.test(up)) return 'AZKO';
+        if (/\b(EXPRESS|XPRESS|EXP)\b/.test(up)) return 'AHI EXPRESS';
+        return 'AHI';
+      }
+
+      function deriveWilayah(city) {
+        if (!city) return 'Lainnya';
+        return CONFIG.REGION_MAP[city] || 'Lainnya';
+      }
+
+      function deriveCoverRoute(cover) {
+        if (cover === 'SIDOARJO') return CONFIG.COVER_LABELS.SIDOARJO;
+        if (!cover) return CONFIG.COVER_LABELS.DIRECT;
+        if (CONFIG.COVER_LABELS[cover]) return CONFIG.COVER_LABELS[cover];
+        return cover.charAt(0) + cover.slice(1).toLowerCase();
+      }
+
+      function resolveColumnIndices(headerRow) {
+        const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const map = {};
+        headerRow.forEach((h, idx) => {
+          map[norm(h)] = idx;
+        });
+        return {
+          shipTo: map['ship to'] ?? 0,
+          shipToName: map['ship to name'] ?? 1,
+          city: map['city'] ?? 2,
+          owner: map['owner'] ?? 3,
+          typeOrder: map['type order'] ?? 4,
+          area: map['area'] ?? 5,
+          orderkey: map['total orderkey'] ?? 6,
+          externorderkey: map['total externorderkey'] ?? 7,
+          cbm: map['cbm'] ?? 8,
+          periode: map['periode'] ?? 9,
+          dcName: map['dc name'] ?? 10,
+          cover: map['cover'] ?? 11
+        };
+      }
+
+      function normalizeAndEnrich(csvRows) {
+        if (!csvRows || csvRows.length < 2) return [];
+        const col = resolveColumnIndices(csvRows[0]);
+
+        const rawPeriodStrings = [];
+        for (let i = 1; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (r && r[col.shipTo] && String(r[col.shipTo]).trim()) {
+            rawPeriodStrings.push(String(r[col.periode] ?? '').trim());
+          }
+        }
+        const slashMode = detectSlashDateOrder(rawPeriodStrings);
+
+        const records = [];
+        for (let i = 1; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (!r || r.length === 0) continue;
+
+          const shipTo = String(r[col.shipTo] ?? '').trim().toUpperCase();
+          if (!shipTo) continue; // Abaikan baris tanpa Ship to
+
+          const shipToName = String(r[col.shipToName] ?? '').trim().replace(/\s+/g, ' ');
+          const city = String(r[col.city] ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+          const owner = String(r[col.owner] ?? '').trim().toUpperCase();
+          const typeOrder = String(r[col.typeOrder] ?? '').trim().toUpperCase();
+          const area = String(r[col.area] ?? '').trim().toUpperCase();
+          const orderkey = parseNumber(r[col.orderkey]);
+          const externorderkey = parseNumber(r[col.externorderkey]);
+          const cbm = parseNumber(r[col.cbm]);
+          const parsedDate = parseDate(r[col.periode], slashMode);
+          const dcName = String(r[col.dcName] ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+          const cover = String(r[col.cover] ?? '').trim().toUpperCase();
+
+          const tipeTujuan = deriveTipeTujuan(shipToName);
+          const brand = deriveBrand(shipToName);
+          const wilayah = deriveWilayah(city);
+          const cbmPerOrderkey = orderkey > 0 ? cbm / orderkey : 0;
+          const coverRoute = deriveCoverRoute(cover);
+          const selisihOrder = orderkey - externorderkey;
+
+          const flags = [];
+          if (cbm === 0) {
+            flags.push({
+              code: 'CBM_ZERO',
+              label: 'CBM = 0',
+              detail: 'Nilai CBM tercatat 0 m³.'
+            });
+          }
+          if (orderkey === 1 && cbm > 3) {
+            flags.push({
+              code: 'CBM_ANOMALY',
+              label: 'Orderkey=1 & CBM>3',
+              detail: `Orderkey = 1 namun volume CBM (${fmtDec(cbm)} m³) melebihi ambang 3 m³.`
+            });
+          }
+          if (orderkey !== externorderkey) {
+            flags.push({
+              code: 'ORDER_DIFF',
+              label: 'Selisih Orderkey',
+              detail: `Total Orderkey (${fmtInt(orderkey)}) ≠ Externorderkey (${fmtInt(externorderkey)}), selisih ${fmtInt(selisihOrder)}.`
+            });
+          }
+          if (!city) {
+            flags.push({
+              code: 'CITY_EMPTY',
+              label: 'City Kosong',
+              detail: 'Kolom City kosong dan belum terpetakan ke wilayah.'
+            });
+          }
+
+          records.push({
+            id: i,
+            shipTo,
+            shipToName: shipToName || shipTo,
+            city,
+            owner,
+            typeOrder,
+            area,
+            orderkey,
+            externorderkey,
+            cbm,
+            periodKey: parsedDate ? parsedDate.periodKey : 'UNKNOWN',
+            periodLabel: parsedDate ? parsedDate.periodLabel : 'Tidak Diketahui',
+            dateLabel: parsedDate ? parsedDate.dateLabel : (String(r[col.periode] ?? '').trim() || '-'),
+            periodTimestamp: parsedDate ? parsedDate.timestamp : 0,
+            dcName,
+            cover,
+            tipeTujuan,
+            brand,
+            wilayah,
+            cbmPerOrderkey,
+            coverRoute,
+            selisihOrder,
+            flags,
+            flagCount: flags.length,
+            isFlagged: flags.length > 0
+          });
+        }
+        return records;
+      }
+
+      /* =====================================================================
+         6. FETCH DATA GOOGLE SHEETS & AUTO-REFRESH
+         ===================================================================== */
+      async function fetchSheetData(isManual = false) {
+        if (state.isRefreshing) return;
+        state.isRefreshing = true;
+        setRefreshingUI(true);
+        hideErrorBanner();
+
+        try {
+          const url = `${CONFIG.CSV_URL}&_ts=${Date.now()}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} (${res.statusText || 'Gagal terhubung ke Google Sheets'})`);
+          }
+          const text = await res.text();
+          // Deteksi jika Google mengembalikan halaman HTML login alih-alih CSV
+          if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+            throw new Error('Respons berupa HTML login Google (akses sheet belum publik).');
+          }
+
+          const csvRows = parseCSV(text);
+          const records = normalizeAndEnrich(csvRows);
+          if (records.length === 0) {
+            throw new Error('Tidak ada baris data valid ditemukan pada Sheet1.');
+          }
+
+          state.rawRows = records;
+          state.lastUpdated = new Date();
+          state.isLoading = false;
+
+          populateFilterOptions();
+          applyFiltersAndRender();
+          updateLastUpdatedLabel();
+
+          document.getElementById('loadingSkeleton').classList.remove('visible');
+          document.getElementById('sidebarRowCount').textContent = `${fmtInt(records.length)} baris aktual`;
+        } catch (err) {
+          console.error('Fetch Google Sheets gagal:', err);
+          state.isLoading = false;
+          document.getElementById('loadingSkeleton').classList.remove('visible');
+          showErrorBanner(err && err.message ? err.message : 'Gagal memuat data.');
+          if (state.rawRows.length === 0) {
+            renderActivePage();
+          }
+        } finally {
+          state.isRefreshing = false;
+          setRefreshingUI(false);
+        }
+      }
+
+      function setRefreshingUI(busy) {
+        const icon = document.getElementById('refreshIcon');
+        const btn = document.getElementById('refreshBtn');
+        if (busy) {
+          icon.classList.add('spin');
+          btn.disabled = true;
+        } else {
+          icon.classList.remove('spin');
+          btn.disabled = false;
+        }
+      }
+
+      function showErrorBanner(detailMsg) {
+        const banner = document.getElementById('errorBanner');
+        document.getElementById('errorDetail').textContent = `Detail: ${detailMsg}`;
+        banner.classList.add('visible');
+      }
+
+      function hideErrorBanner() {
+        document.getElementById('errorBanner').classList.remove('visible');
+      }
+
+      function updateLastUpdatedLabel() {
+        if (!state.lastUpdated) return;
+        const formatted = new Intl.DateTimeFormat('id-ID', {
+          timeZone: CONFIG.TIMEZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(state.lastUpdated);
+        document.getElementById('lastUpdatedLabel').textContent = `Last updated: ${formatted} WIB`;
+      }
+
+      /* =====================================================================
+         7. POPULATE FILTER OPTIONS & FILTER ENGINE (SINGLE SOURCE OF TRUTH)
+         ===================================================================== */
+      function populateFilterOptions() {
+        const rows = state.rawRows;
+
+        // Periode (urut kronologis)
+        const periodMap = new Map();
+        const wilayahSet = new Set();
+        const brandSet = new Set();
+        const coverSet = new Set();
+        const citySet = new Set();
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (!periodMap.has(r.periodKey)) periodMap.set(r.periodKey, r.periodLabel);
+          if (r.wilayah) wilayahSet.add(r.wilayah);
+          if (r.brand) brandSet.add(r.brand);
+          if (r.coverRoute) coverSet.add(r.coverRoute);
+          if (r.city) citySet.add(r.city);
+        }
+
+        const selPeriode = document.getElementById('filterPeriode');
+        const prevPeriode = state.filters.periode;
+        const periodsSorted = Array.from(periodMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        selPeriode.innerHTML = '<option value="ALL">Semua Periode</option>' +
+          periodsSorted.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join('');
+        selPeriode.value = periodMap.has(prevPeriode) ? prevPeriode : 'ALL';
+        state.filters.periode = selPeriode.value;
+
+        const selWilayah = document.getElementById('filterWilayah');
+        const prevWilayah = state.filters.wilayah;
+        const wilayahList = Array.from(wilayahSet).sort((a, b) => a.localeCompare(b, 'id'));
+        selWilayah.innerHTML = '<option value="ALL">Semua Wilayah</option>' +
+          wilayahList.map((w) => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+        selWilayah.value = wilayahSet.has(prevWilayah) ? prevWilayah : 'ALL';
+        state.filters.wilayah = selWilayah.value;
+
+        const selBrand = document.getElementById('filterBrand');
+        const prevBrand = state.filters.brand;
+        const brandList = Array.from(brandSet).sort((a, b) => a.localeCompare(b, 'id'));
+        selBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
+          brandList.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        selBrand.value = brandSet.has(prevBrand) ? prevBrand : 'ALL';
+        state.filters.brand = selBrand.value;
+
+        const selCover = document.getElementById('filterCover');
+        const prevCover = state.filters.coverRoute;
+        const coverList = Array.from(coverSet).sort((a, b) => a.localeCompare(b, 'id'));
+        selCover.innerHTML = '<option value="ALL">Semua Route</option>' +
+          coverList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        selCover.value = coverSet.has(prevCover) ? prevCover : 'ALL';
+        state.filters.coverRoute = selCover.value;
+
+        // City multi-select
+        state.allCities = Array.from(citySet).sort((a, b) => a.localeCompare(b, 'id'));
+        renderCityMultiselectList();
+      }
+
+      function renderCityMultiselectList() {
+        const listEl = document.getElementById('cityOptionsList');
+        const q = (document.getElementById('citySearchInput').value || '').trim().toUpperCase();
+        const cities = (state.allCities || []).filter((c) => !q || c.includes(q));
+
+        if (cities.length === 0) {
+          listEl.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--text-muted)">Kota tidak ditemukan</div>';
+        } else {
+          listEl.innerHTML = cities.map((c) => {
+            const checked = state.filters.cities.has(c) ? 'checked' : '';
+            return `
+              <label class="multiselect-option">
+                <input type="checkbox" value="${escapeHtml(c)}" ${checked} />
+                <span>${escapeHtml(c)}</span>
+              </label>
+            `;
+          }).join('');
+        }
+
+        const count = state.filters.cities.size;
+        const triggerLabel = document.getElementById('cityTriggerLabel');
+        if (count === 0) {
+          triggerLabel.textContent = 'Semua City';
+        } else if (count === 1) {
+          triggerLabel.textContent = Array.from(state.filters.cities)[0];
+        } else {
+          triggerLabel.textContent = `${count} City dipilih`;
+        }
+      }
+
+      function applyFiltersAndRender() {
+        const f = state.filters;
+        const searchQ = f.search.trim().toUpperCase();
+        const hasCityFilter = f.cities.size > 0;
+
+        const out = [];
+        for (let i = 0; i < state.rawRows.length; i++) {
+          const r = state.rawRows[i];
+          if (f.periode !== 'ALL' && r.periodKey !== f.periode) continue;
+          if (f.area !== 'ALL' && r.area !== f.area) continue;
+          if (hasCityFilter && !f.cities.has(r.city)) continue;
+          if (f.wilayah !== 'ALL' && r.wilayah !== f.wilayah) continue;
+          if (f.tipeTujuan !== 'ALL' && r.tipeTujuan !== f.tipeTujuan) continue;
+          if (f.brand !== 'ALL' && r.brand !== f.brand) continue;
+          if (f.coverRoute !== 'ALL' && r.coverRoute !== f.coverRoute) continue;
+          if (searchQ && !r.shipTo.includes(searchQ) && !r.shipToName.toUpperCase().includes(searchQ)) continue;
+          out.push(r);
+        }
+
+        state.filteredRows = out;
+        state.detailTable.page = 1;
+        state.qualityTable.page = 1;
+
+        renderActiveFilterChips();
+        updateSidebarFlagBadge();
+        renderActivePage();
+      }
+
+      function renderActiveFilterChips() {
+        const container = document.getElementById('activeFilterChips');
+        const f = state.filters;
+        const chips = [];
+
+        if (f.periode !== 'ALL') {
+          const sel = document.getElementById('filterPeriode');
+          const lbl = sel.options[sel.selectedIndex]?.text || f.periode;
+          chips.push({ key: 'periode', label: `Periode: ${lbl}` });
+        }
+        if (f.area !== 'ALL') chips.push({ key: 'area', label: `Area: ${f.area}` });
+        if (f.cities.size > 0) {
+          const preview = Array.from(f.cities).slice(0, 2).join(', ');
+          const extra = f.cities.size > 2 ? ` +${f.cities.size - 2}` : '';
+          chips.push({ key: 'cities', label: `City: ${preview}${extra}` });
+        }
+        if (f.wilayah !== 'ALL') chips.push({ key: 'wilayah', label: `Wilayah: ${f.wilayah}` });
+        if (f.tipeTujuan !== 'ALL') chips.push({ key: 'tipeTujuan', label: `Tipe: ${f.tipeTujuan}` });
+        if (f.brand !== 'ALL') chips.push({ key: 'brand', label: `Brand: ${f.brand}` });
+        if (f.coverRoute !== 'ALL') chips.push({ key: 'coverRoute', label: `Route: ${f.coverRoute}` });
+        if (f.search.trim()) chips.push({ key: 'search', label: `Cari: "${f.search.trim()}"` });
+
+        const countInfo = `<span class="filter-summary-text tabular-nums">${fmtInt(state.filteredRows.length)} dari ${fmtInt(state.rawRows.length)} baris</span>`;
+
+        if (chips.length === 0) {
+          container.innerHTML = countInfo;
+          return;
+        }
+
+        container.innerHTML = countInfo + chips.map((c) => `
+          <span class="filter-chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" data-clear-filter="${escapeHtml(c.key)}" aria-label="Hapus filter ${escapeHtml(c.label)}">&times;</button>
+          </span>
+        `).join('');
+      }
+
+      function updateSidebarFlagBadge() {
+        const flagged = state.filteredRows.reduce((acc, r) => acc + (r.isFlagged ? 1 : 0), 0);
+        const badge = document.getElementById('navFlagBadge');
+        if (flagged > 0) {
+          badge.textContent = fmtInt(flagged);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      /* =====================================================================
+         8. AGGREGATION ENGINE (DARI filteredRows)
+         ===================================================================== */
+      function computeAggregations(rows) {
+        const destMap = new Map();
+        const cityMap = new Map();
+        const wilayahMap = new Map();
+        const brandMap = new Map();
+        const tipeMap = new Map();
+        const periodMap = new Map();
+
+        let totalOrderkey = 0;
+        let totalExternorderkey = 0;
+        let totalCbm = 0;
+
+        let dkRows = 0, dkCbm = 0, dkOrder = 0;
+        let lkRows = 0, lkCbm = 0, lkOrder = 0;
+        let sdjRows = 0, sdjCbm = 0, sdjOrder = 0;
+        let directRows = 0, directCbm = 0, directOrder = 0;
+        let otherCoverCbm = 0;
+
+        let flaggedRows = 0, flagZero = 0, flagAnomaly = 0, flagDiff = 0, flagCityEmpty = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          totalOrderkey += r.orderkey;
+          totalExternorderkey += r.externorderkey;
+          totalCbm += r.cbm;
+
+          if (r.area === 'DK') { dkRows++; dkCbm += r.cbm; dkOrder += r.orderkey; }
+          else if (r.area === 'LK') { lkRows++; lkCbm += r.cbm; lkOrder += r.orderkey; }
+
+          if (r.cover === 'SIDOARJO') { sdjRows++; sdjCbm += r.cbm; sdjOrder += r.orderkey; }
+          else if (!r.cover) { directRows++; directCbm += r.cbm; directOrder += r.orderkey; }
+          else { otherCoverCbm += r.cbm; }
+
+          if (r.isFlagged) {
+            flaggedRows++;
+            for (let j = 0; j < r.flags.length; j++) {
+              const code = r.flags[j].code;
+              if (code === 'CBM_ZERO') flagZero++;
+              else if (code === 'CBM_ANOMALY') flagAnomaly++;
+              else if (code === 'ORDER_DIFF') flagDiff++;
+              else if (code === 'CITY_EMPTY') flagCityEmpty++;
+            }
+          }
+
+          // Per tujuan (Ship to unik)
+          let d = destMap.get(r.shipTo);
+          if (!d) {
+            d = {
+              shipTo: r.shipTo,
+              shipToName: r.shipToName,
+              city: r.city || '(Kosong)',
+              wilayah: r.wilayah,
+              brand: r.brand,
+              tipeTujuan: r.tipeTujuan,
+              area: r.area,
+              coverRoute: r.coverRoute,
+              orderkey: 0,
+              cbm: 0,
+              rowCount: 0,
+              hasAnomaly: false
+            };
+            destMap.set(r.shipTo, d);
+          }
+          d.orderkey += r.orderkey;
+          d.cbm += r.cbm;
+          d.rowCount += 1;
+          if (r.orderkey === 1 && r.cbm > 3) d.hasAnomaly = true;
+
+          // Per City
+          const cityKey = r.city || '(KOSONG)';
+          let c = cityMap.get(cityKey);
+          if (!c) {
+            c = { city: cityKey, wilayah: r.wilayah, destSet: new Set(), orderkey: 0, cbm: 0 };
+            cityMap.set(cityKey, c);
+          }
+          c.destSet.add(r.shipTo);
+          c.orderkey += r.orderkey;
+          c.cbm += r.cbm;
+
+          // Per Wilayah
+          let w = wilayahMap.get(r.wilayah);
+          if (!w) {
+            w = { wilayah: r.wilayah, orderkey: 0, cbm: 0 };
+            wilayahMap.set(r.wilayah, w);
+          }
+          w.orderkey += r.orderkey;
+          w.cbm += r.cbm;
+
+          // Per Brand
+          brandMap.set(r.brand, (brandMap.get(r.brand) || 0) + r.cbm);
+
+          // Per Tipe Tujuan
+          tipeMap.set(r.tipeTujuan, (tipeMap.get(r.tipeTujuan) || 0) + r.cbm);
+
+          // Per Periode
+          let p = periodMap.get(r.periodKey);
+          if (!p) {
+            p = { periodKey: r.periodKey, periodLabel: r.periodLabel, orderkey: 0, cbm: 0 };
+            periodMap.set(r.periodKey, p);
+          }
+          p.orderkey += r.orderkey;
+          p.cbm += r.cbm;
+        }
+
+        const destinations = Array.from(destMap.values()).sort((a, b) => b.cbm - a.cbm);
+        destinations.forEach((d, idx) => {
+          d.rank = idx + 1;
+          d.share = totalCbm > 0 ? (d.cbm / totalCbm) * 100 : 0;
+        });
+
+        const cities = Array.from(cityMap.values()).map((c) => ({
+          city: c.city,
+          wilayah: c.wilayah,
+          destCount: c.destSet.size,
+          orderkey: c.orderkey,
+          cbm: c.cbm,
+          share: totalCbm > 0 ? (c.cbm / totalCbm) * 100 : 0
+        })).sort((a, b) => b.cbm - a.cbm);
+
+        const regions = Array.from(wilayahMap.values()).sort((a, b) => b.cbm - a.cbm);
+        const periods = Array.from(periodMap.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+
+        return {
+          rowCount: rows.length,
+          uniqueDestCount: destinations.length,
+          totalOrderkey,
+          totalExternorderkey,
+          totalCbm,
+          avgCbmPerDest: destinations.length > 0 ? totalCbm / destinations.length : 0,
+          avgCbmPerOrder: totalOrderkey > 0 ? totalCbm / totalOrderkey : 0,
+          dkRows, dkCbm, dkOrder,
+          lkRows, lkCbm, lkOrder,
+          sdjRows, sdjCbm, sdjOrder,
+          directRows, directCbm, directOrder,
+          otherCoverCbm,
+          uniqueCityCount: cityMap.size,
+          uniqueRegionCount: wilayahMap.size,
+          flaggedRows,
+          flagZero,
+          flagAnomaly,
+          flagDiff,
+          flagCityEmpty,
+          destinations,
+          destMap,
+          cities,
+          regions,
+          brandMap,
+          tipeMap,
+          periods
+        };
+      }
+
+      /* =====================================================================
+         9. CHART.JS HELPERS & RENDERERS
+         ===================================================================== */
+      function getChartTheme() {
+        const isDark = document.documentElement.classList.contains('dark');
+        return {
+          text: isDark ? '#CBD5E1' : '#334155',
+          muted: isDark ? '#94A3B8' : '#64748B',
+          grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.22)',
+          surface: isDark ? '#111827' : '#FFFFFF',
+          tooltipBg: isDark ? '#0F172A' : '#0F2942',
+          navy: isDark ? '#38BDF8' : '#0F2942',
+          blue: isDark ? '#60A5FA' : '#2563EB',
+          teal: isDark ? '#2DD4BF' : '#0D9488',
+          orange: isDark ? '#FB923C' : '#EA580C',
+          red: isDark ? '#F87171' : '#DC2626',
+          slate: isDark ? '#64748B' : '#94A3B8'
+        };
+      }
+
+      function toggleChartEmpty(emptyId, isEmpty) {
+        const el = document.getElementById(emptyId);
+        if (!el) return;
+        el.classList.toggle('visible', isEmpty);
+      }
+
+      function upsertChart(key, canvasId, emptyId, hasData, configBuilder) {
+        toggleChartEmpty(emptyId, !hasData);
+        if (state.charts[key]) {
+          state.charts[key].destroy();
+          delete state.charts[key];
+        }
+        if (!hasData) return;
+
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        state.charts[key] = new Chart(ctx, configBuilder(getChartTheme()));
+      }
+
+      function computeOutlierThreshold(values) {
+        if (values.length < 4) return Infinity;
+        const sorted = [...values].sort((a, b) => a - b);
+        const q1 = sorted[Math.floor(sorted.length * 0.25)];
+        const q3 = sorted[Math.floor(sorted.length * 0.75)];
+        const iqr = q3 - q1;
+        return q3 + 1.5 * iqr;
+      }
+
+      function renderOverviewCharts(agg) {
+        const hasRows = agg.rowCount > 0;
+
+        // 9. Multi-periode trend
+        const trendCard = document.getElementById('trendChartCard');
+        const showTrend = agg.periods.length > 1;
+        trendCard.classList.toggle('hidden', !showTrend);
+        if (showTrend) {
+          upsertChart('trend', 'chartTrend', 'emptyChartTrend', true, (t) => ({
+            type: 'line',
+            data: {
+              labels: agg.periods.map((p) => p.periodLabel),
+              datasets: [
+                {
+                  label: 'Total CBM (m³)',
+                  data: agg.periods.map((p) => Number(p.cbm.toFixed(2))),
+                  borderColor: t.teal,
+                  backgroundColor: 'rgba(13, 148, 136, 0.12)',
+                  fill: true,
+                  tension: 0.28,
+                  yAxisID: 'yCbm',
+                  pointRadius: 4,
+                  pointHoverRadius: 6
+                },
+                {
+                  label: 'Total Orderkey',
+                  data: agg.periods.map((p) => p.orderkey),
+                  borderColor: t.blue,
+                  backgroundColor: t.blue,
+                  fill: false,
+                  tension: 0.28,
+                  yAxisID: 'yOrder',
+                  pointRadius: 4,
+                  pointHoverRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: t.text, usePointStyle: true } },
+                tooltip: {
+                  backgroundColor: t.tooltipBg,
+                  callbacks: {
+                    label: (ctx) => ctx.datasetIndex === 0
+                      ? ` Total CBM: ${fmtDec(ctx.parsed.y)} m³`
+                      : ` Total Orderkey: ${fmtInt(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: t.muted } },
+                yCbm: {
+                  type: 'linear',
+                  position: 'left',
+                  grid: { color: t.grid },
+                  ticks: { color: t.teal, callback: (v) => fmtInt(v) },
+                  title: { display: true, text: 'CBM (m³)', color: t.teal }
+                },
+                yOrder: {
+                  type: 'linear',
+                  position: 'right',
+                  grid: { drawOnChartArea: false },
+                  ticks: { color: t.blue, callback: (v) => fmtInt(v) },
+                  title: { display: true, text: 'Orderkey', color: t.blue }
+                }
+              }
+            }
+          }));
+        }
+
+        // 1. Donut: DK vs LK
+        const hasDkLk = (agg.dkCbm + agg.lkCbm) > 0;
+        upsertChart('dkLk', 'chartDkLk', 'emptyChartDkLk', hasDkLk, (t) => ({
+          type: 'doughnut',
+          data: {
+            labels: ['Dalam Kota (DK)', 'Luar Kota (LK)'],
+            datasets: [{
+              data: [Number(agg.dkCbm.toFixed(2)), Number(agg.lkCbm.toFixed(2))],
+              backgroundColor: [t.blue, t.orange],
+              borderColor: t.surface,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: t.text, padding: 16, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => {
+                    const tot = agg.dkCbm + agg.lkCbm;
+                    const pct = tot > 0 ? (ctx.parsed / tot) * 100 : 0;
+                    return ` ${ctx.label}: ${fmtDec(ctx.parsed)} m³ (${fmtPct(pct)})`;
+                  }
+                }
+              }
+            }
+          }
+        }));
+
+        // 2. Donut: Cover DC Sidoarjo vs Direct Jababeka
+        const hasCover = (agg.sdjCbm + agg.directCbm) > 0;
+        upsertChart('cover', 'chartCover', 'emptyChartCover', hasCover, (t) => ({
+          type: 'doughnut',
+          data: {
+            labels: [CONFIG.COVER_LABELS.SIDOARJO, CONFIG.COVER_LABELS.DIRECT],
+            datasets: [{
+              data: [Number(agg.sdjCbm.toFixed(2)), Number(agg.directCbm.toFixed(2))],
+              backgroundColor: [t.teal, t.navy],
+              borderColor: t.surface,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: t.text, padding: 16, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => {
+                    const tot = agg.sdjCbm + agg.directCbm;
+                    const pct = tot > 0 ? (ctx.parsed / tot) * 100 : 0;
+                    return ` ${ctx.label}: ${fmtDec(ctx.parsed)} m³ (${fmtPct(pct)})`;
+                  }
+                }
+              }
+            }
+          }
+        }));
+
+        // 3. Horizontal Bar: Top 10 City
+        const topCities = agg.cities.slice(0, 10);
+        upsertChart('topCity', 'chartTopCity', 'emptyChartTopCity', topCities.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: topCities.map((c) => c.city),
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: topCities.map((c) => Number(c.cbm.toFixed(2))),
+              backgroundColor: t.blue,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` CBM: ${fmtDec(ctx.parsed.x)} m³ (${fmtPct(topCities[ctx.dataIndex].share)})`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text, font: { size: 11.5 } } }
+            }
+          }
+        }));
+
+        // 4. Horizontal Bar: Top 10 Tujuan (Ship to Name)
+        const topDests = agg.destinations.slice(0, 10);
+        upsertChart('topDest', 'chartTopDest', 'emptyChartTopDest', topDests.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: topDests.map((d) => d.shipToName.length > 28 ? d.shipToName.slice(0, 27) + '…' : d.shipToName),
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: topDests.map((d) => Number(d.cbm.toFixed(2))),
+              backgroundColor: t.teal,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  title: (items) => {
+                    const d = topDests[items[0].dataIndex];
+                    return `${d.shipTo} - ${d.shipToName}`;
+                  },
+                  label: (ctx) => {
+                    const d = topDests[ctx.dataIndex];
+                    return ` CBM: ${fmtDec(d.cbm)} m³ | Orderkey: ${fmtInt(d.orderkey)} (${d.city})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text, font: { size: 11 } } }
+            }
+          }
+        }));
+
+        // 5. Dual-Axis Bar: CBM & Orderkey per Wilayah
+        upsertChart('regionDual', 'chartRegionDual', 'emptyChartRegionDual', agg.regions.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: agg.regions.map((r) => r.wilayah),
+            datasets: [
+              {
+                label: 'Total CBM (m³)',
+                data: agg.regions.map((r) => Number(r.cbm.toFixed(2))),
+                backgroundColor: t.navy,
+                borderRadius: 4,
+                yAxisID: 'yCbm'
+              },
+              {
+                label: 'Total Orderkey',
+                data: agg.regions.map((r) => r.orderkey),
+                backgroundColor: t.orange,
+                borderRadius: 4,
+                yAxisID: 'yOrder'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ctx.datasetIndex === 0
+                    ? ` CBM: ${fmtDec(ctx.parsed.y)} m³`
+                    : ` Orderkey: ${fmtInt(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              yCbm: {
+                type: 'linear',
+                position: 'left',
+                grid: { color: t.grid },
+                ticks: { color: t.muted, callback: (v) => fmtInt(v) },
+                title: { display: true, text: 'Total CBM (m³)', color: t.text }
+              },
+              yOrder: {
+                type: 'linear',
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                ticks: { color: t.orange, callback: (v) => fmtInt(v) },
+                title: { display: true, text: 'Total Orderkey', color: t.orange }
+              }
+            }
+          }
+        }));
+
+        // 6a. CBM per Brand
+        const brands = Array.from(agg.brandMap.entries()).sort((a, b) => b[1] - a[1]);
+        upsertChart('brand', 'chartBrand', 'emptyChartBrand', brands.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: brands.map((b) => b[0]),
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: brands.map((b) => Number(b[1].toFixed(2))),
+              backgroundColor: [t.navy, t.teal, t.blue, t.orange],
+              borderRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` Total CBM: ${fmtDec(ctx.parsed.y)} m³`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        // 6b. CBM per Tipe Tujuan
+        const tipes = ['Store', 'Warehouse', 'Lainnya'].filter((k) => agg.tipeMap.has(k));
+        upsertChart('tipeTujuan', 'chartTipeTujuan', 'emptyChartTipeTujuan', tipes.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: tipes,
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: tipes.map((k) => Number((agg.tipeMap.get(k) || 0).toFixed(2))),
+              backgroundColor: [t.blue, t.teal, t.slate],
+              borderRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` Total CBM: ${fmtDec(ctx.parsed.y)} m³`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        // 7. Bucket CBM Histogram (per tujuan unik)
+        const bucketCounts = CONFIG.CBM_BUCKETS.map(() => 0);
+        for (let i = 0; i < agg.destinations.length; i++) {
+          const v = agg.destinations[i].cbm;
+          for (let b = 0; b < CONFIG.CBM_BUCKETS.length; b++) {
+            const bk = CONFIG.CBM_BUCKETS[b];
+            if (b === 0 && v >= bk.min && v <= bk.max) { bucketCounts[b]++; break; }
+            if (b > 0 && v > bk.min && v <= bk.max) { bucketCounts[b]++; break; }
+          }
+        }
+        upsertChart('bucket', 'chartBucket', 'emptyChartBucket', agg.destinations.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: CONFIG.CBM_BUCKETS.map((b) => b.label),
+            datasets: [{
+              label: 'Jumlah Tujuan Unik',
+              data: bucketCounts,
+              backgroundColor: t.teal,
+              borderRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` ${fmtInt(ctx.parsed.y)} tujuan`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              y: { grid: { color: t.grid }, ticks: { color: t.muted, precision: 0, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        // 8. Scatter: Orderkey vs CBM per tujuan unik (outlier diberi warna merah)
+        const cbmFence = computeOutlierThreshold(agg.destinations.map((d) => d.cbm));
+        const orderFence = computeOutlierThreshold(agg.destinations.map((d) => d.orderkey));
+        const normalPts = [];
+        const outlierPts = [];
+
+        for (let i = 0; i < agg.destinations.length; i++) {
+          const d = agg.destinations[i];
+          const pt = {
+            x: d.orderkey,
+            y: Number(d.cbm.toFixed(2)),
+            name: d.shipToName,
+            shipTo: d.shipTo,
+            city: d.city
+          };
+          if (d.hasAnomaly || d.cbm > cbmFence || d.orderkey > orderFence) {
+            outlierPts.push(pt);
+          } else {
+            normalPts.push(pt);
+          }
+        }
+
+        upsertChart('scatter', 'chartScatter', 'emptyChartScatter', hasRows && agg.destinations.length > 0, (t) => ({
+          type: 'scatter',
+          data: {
+            datasets: [
+              {
+                label: 'Tujuan Normal',
+                data: normalPts,
+                backgroundColor: 'rgba(37, 99, 235, 0.68)',
+                borderColor: t.blue,
+                pointRadius: 4.5,
+                pointHoverRadius: 7
+              },
+              {
+                label: 'Outlier / Volume Ekstrem',
+                data: outlierPts,
+                backgroundColor: 'rgba(220, 38, 38, 0.82)',
+                borderColor: t.red,
+                pointRadius: 5.5,
+                pointHoverRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  title: (items) => {
+                    const raw = items[0].raw;
+                    return `${raw.shipTo} - ${raw.name}`;
+                  },
+                  label: (ctx) => {
+                    const raw = ctx.raw;
+                    return [
+                      ` Kota: ${raw.city}`,
+                      ` Orderkey: ${fmtInt(raw.x)} | CBM: ${fmtDec(raw.y)} m³`
+                    ];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: t.grid },
+                ticks: { color: t.muted, callback: (v) => fmtInt(v) },
+                title: { display: true, text: 'Total Orderkey', color: t.text }
+              },
+              y: {
+                grid: { color: t.grid },
+                ticks: { color: t.muted, callback: (v) => fmtInt(v) },
+                title: { display: true, text: 'Total CBM (m³)', color: t.text }
+              }
+            }
+          }
+        }));
+      }
+
+      /* =====================================================================
+         10. RENDERING HALAMAN / VIEWS
+         ===================================================================== */
+      function renderActivePage() {
+        const agg = computeAggregations(state.filteredRows);
+        state.currentAgg = agg;
+
+        document.querySelectorAll('.page-view').forEach((el) => el.classList.remove('active'));
+        const activeSection = document.getElementById(`page-${state.activePage}`);
+        if (activeSection) activeSection.classList.add('active');
+
+        if (state.activePage === 'overview') {
+          renderOverviewKPIs(agg);
+          renderOverviewCharts(agg);
+        } else if (state.activePage === 'wilayah') {
+          renderWilayahPage(agg);
+        } else if (state.activePage === 'sidoarjo') {
+          renderSidoarjoPage(agg);
+        } else if (state.activePage === 'detail') {
+          renderDetailTable(agg);
+        } else if (state.activePage === 'quality') {
+          renderQualityPage(agg);
+        }
+      }
+
+      function renderOverviewKPIs(agg) {
+        document.getElementById('kpiTotalTujuan').textContent = fmtInt(agg.uniqueDestCount);
+        document.getElementById('kpiTotalTujuanSub').textContent = `${fmtInt(agg.rowCount)} baris transaksi terfilter`;
+
+        document.getElementById('kpiTotalOrderkey').textContent = fmtInt(agg.totalOrderkey);
+        const orderDiff = agg.totalOrderkey - agg.totalExternorderkey;
+        document.getElementById('kpiTotalOrderkeySub').textContent = orderDiff === 0
+          ? `Externorderkey sama (${fmtInt(agg.totalExternorderkey)})`
+          : `Externorderkey: ${fmtInt(agg.totalExternorderkey)} (selisih ${fmtInt(orderDiff)})`;
+
+        document.getElementById('kpiTotalCbm').textContent = `${fmtDec(agg.totalCbm)} m³`;
+        document.getElementById('kpiTotalCbmSub').textContent = `${agg.periods.length} periode aktif dalam filter`;
+
+        document.getElementById('kpiAvgCbmTujuan').textContent = `${fmtDec(agg.avgCbmPerDest)} m³`;
+        document.getElementById('kpiAvgCbmOrder').textContent = `${fmtDec(agg.avgCbmPerOrder, 3)} m³`;
+
+        const dkLkTotCbm = agg.dkCbm + agg.lkCbm;
+        const dkPct = dkLkTotCbm > 0 ? (agg.dkCbm / dkLkTotCbm) * 100 : 0;
+        const lkPct = dkLkTotCbm > 0 ? (agg.lkCbm / dkLkTotCbm) * 100 : 0;
+        document.getElementById('kpiDkLk').innerHTML =
+          `<span class="dk-text">DK ${fmtInt(agg.dkRows)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span class="lk-text">LK ${fmtInt(agg.lkRows)}</span>`;
+        document.getElementById('kpiDkLkSub').textContent =
+          `CBM DK: ${fmtPct(dkPct)} (${fmtDec(agg.dkCbm)} m³) · LK: ${fmtPct(lkPct)} (${fmtDec(agg.lkCbm)} m³)`;
+
+        const sdjPct = agg.totalCbm > 0 ? (agg.sdjCbm / agg.totalCbm) * 100 : 0;
+        document.getElementById('kpiCoverCbm').textContent = `${fmtDec(agg.sdjCbm)} m³`;
+        document.getElementById('kpiCoverCbmSub').textContent =
+          `${fmtPct(sdjPct)} dari total CBM · ${fmtInt(agg.sdjRows)} baris Cover Sidoarjo`;
+
+        document.getElementById('kpiCityCount').textContent = `${fmtInt(agg.uniqueCityCount)} Kota`;
+        document.getElementById('kpiCityCountSub').textContent = `Tersebar di ${fmtInt(agg.uniqueRegionCount)} kelompok wilayah`;
+
+        const flagPct = agg.rowCount > 0 ? (agg.flaggedRows / agg.rowCount) * 100 : 0;
+        document.getElementById('kpiFlagCount').textContent = fmtInt(agg.flaggedRows);
+        document.getElementById('kpiFlagCountSub').textContent =
+          `${fmtPct(flagPct)} dari total baris · klik untuk periksa`;
+      }
+
+      /* ---------------------------------------------------------------------
+         PAGE 2: ANALISIS WILAYAH
+         --------------------------------------------------------------------- */
+      function renderWilayahPage(agg) {
+        upsertChart('wilayahRegion', 'chartWilayahPageRegion', 'emptyChartWilayahPageRegion', agg.regions.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: agg.regions.map((r) => r.wilayah),
+            datasets: [
+              {
+                label: 'Total CBM (m³)',
+                data: agg.regions.map((r) => Number(r.cbm.toFixed(2))),
+                backgroundColor: t.navy,
+                borderRadius: 4,
+                yAxisID: 'yCbm'
+              },
+              {
+                label: 'Total Orderkey',
+                data: agg.regions.map((r) => r.orderkey),
+                backgroundColor: t.teal,
+                borderRadius: 4,
+                yAxisID: 'yOrder'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ctx.datasetIndex === 0
+                    ? ` CBM: ${fmtDec(ctx.parsed.y)} m³`
+                    : ` Orderkey: ${fmtInt(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              yCbm: { type: 'linear', position: 'left', grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              yOrder: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: t.teal, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        const topCities = agg.cities.slice(0, 10);
+        upsertChart('wilayahCity', 'chartWilayahPageCity', 'emptyChartWilayahPageCity', topCities.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: topCities.map((c) => c.city),
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: topCities.map((c) => Number(c.cbm.toFixed(2))),
+              backgroundColor: t.orange,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` CBM: ${fmtDec(ctx.parsed.x)} m³ (${fmtPct(topCities[ctx.dataIndex].share)})`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text } }
+            }
+          }
+        }));
+
+        renderCitySummaryTable(agg);
+      }
+
+      function renderCitySummaryTable(agg) {
+        const q = state.cityTable.search.trim().toUpperCase();
+        const sortKey = state.cityTable.sortKey;
+        const dir = state.cityTable.sortDir === 'asc' ? 1 : -1;
+
+        let list = agg.cities.filter((c) => !q || c.city.includes(q) || c.wilayah.toUpperCase().includes(q));
+        list.sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+          return String(av).localeCompare(String(bv), 'id') * dir;
+        });
+
+        updateSortIndicators('[data-city-sort]', sortKey, state.cityTable.sortDir);
+
+        const tbody = document.getElementById('citySummaryBody');
+        const tfoot = document.getElementById('citySummaryFoot');
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted)">Belum ada data City yang cocok.</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const maxShare = Math.max(...list.map((c) => c.share), 1);
+        let sumOrder = 0, sumCbm = 0, sumShare = 0;
+
+        tbody.innerHTML = list.map((c) => {
+          sumOrder += c.orderkey;
+          sumCbm += c.cbm;
+          sumShare += c.share;
+          const barW = Math.min(100, (c.share / maxShare) * 100);
+          return `
+            <tr>
+              <td style="font-weight:600">${escapeHtml(c.city)}</td>
+              <td>${escapeHtml(c.wilayah)}</td>
+              <td class="num">${fmtInt(c.destCount)}</td>
+              <td class="num">${fmtInt(c.orderkey)}</td>
+              <td class="num">${fmtDec(c.cbm)}</td>
+              <td class="num">
+                <div class="inline-bar-wrap">
+                  <span>${fmtPct(c.share)}</span>
+                  <div class="inline-bar-track"><div class="inline-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2">Total (${fmtInt(list.length)} City)</td>
+            <td class="num">-</td>
+            <td class="num">${fmtInt(sumOrder)}</td>
+            <td class="num">${fmtDec(sumCbm)}</td>
+            <td class="num">${fmtPct(sumShare)}</td>
+          </tr>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         PAGE 3: COVER SIDOARJO
+         --------------------------------------------------------------------- */
+      function renderSidoarjoPage(agg) {
+        const sdjRows = state.filteredRows.filter((r) => r.cover === 'SIDOARJO');
+        const sdjDestMap = new Map();
+        const sdjCityMap = new Map();
+
+        for (let i = 0; i < sdjRows.length; i++) {
+          const r = sdjRows[i];
+          let d = sdjDestMap.get(r.shipTo);
+          if (!d) {
+            d = {
+              shipTo: r.shipTo,
+              shipToName: r.shipToName,
+              city: r.city || '(Kosong)',
+              wilayah: r.wilayah,
+              brand: r.brand,
+              rowCount: 0,
+              orderkey: 0,
+              cbm: 0
+            };
+            sdjDestMap.set(r.shipTo, d);
+          }
+          d.rowCount++;
+          d.orderkey += r.orderkey;
+          d.cbm += r.cbm;
+
+          const ck = r.city || '(KOSONG)';
+          sdjCityMap.set(ck, (sdjCityMap.get(ck) || 0) + r.cbm);
+        }
+
+        const directDestSet = new Set(state.filteredRows.filter((r) => !r.cover).map((r) => r.shipTo));
+
+        document.getElementById('sdjCbm').textContent = `${fmtDec(agg.sdjCbm)} m³`;
+        document.getElementById('sdjSub').textContent = `${fmtInt(sdjDestMap.size)} tujuan unik · ${fmtInt(agg.sdjOrder)} orderkey (${fmtInt(agg.sdjRows)} baris)`;
+
+        document.getElementById('directCbm').textContent = `${fmtDec(agg.directCbm)} m³`;
+        document.getElementById('directSub').textContent = `${fmtInt(directDestSet.size)} tujuan unik · ${fmtInt(agg.directOrder)} orderkey (${fmtInt(agg.directRows)} baris)`;
+
+        const totBase = agg.sdjCbm + agg.directCbm;
+        const pctSdj = totBase > 0 ? (agg.sdjCbm / totBase) * 100 : 0;
+        const pctDir = totBase > 0 ? (agg.directCbm / totBase) * 100 : 0;
+        document.getElementById('sdjShareRatio').textContent = `${fmtPct(pctSdj)} vs ${fmtPct(pctDir)}`;
+        document.getElementById('sdjShareSub').textContent = `${CONFIG.COVER_LABELS.SIDOARJO} berbanding ${CONFIG.COVER_LABELS.DIRECT}`;
+
+        upsertChart('sdjCompare', 'chartSidoarjoCompare', 'emptyChartSidoarjoCompare', totBase > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: [CONFIG.COVER_LABELS.SIDOARJO, CONFIG.COVER_LABELS.DIRECT],
+            datasets: [
+              {
+                label: 'Total CBM (m³)',
+                data: [Number(agg.sdjCbm.toFixed(2)), Number(agg.directCbm.toFixed(2))],
+                backgroundColor: [t.teal, t.navy],
+                borderRadius: 5,
+                yAxisID: 'yCbm'
+              },
+              {
+                label: 'Total Orderkey',
+                data: [agg.sdjOrder, agg.directOrder],
+                backgroundColor: [t.orange, t.blue],
+                borderRadius: 5,
+                yAxisID: 'yOrder'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ctx.datasetIndex === 0
+                    ? ` CBM: ${fmtDec(ctx.parsed.y)} m³`
+                    : ` Orderkey: ${fmtInt(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text } },
+              yCbm: { type: 'linear', position: 'left', grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              yOrder: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        const sdjCities = Array.from(sdjCityMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        upsertChart('sdjCities', 'chartSidoarjoCities', 'emptyChartSidoarjoCities', sdjCities.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: sdjCities.map((c) => c[0]),
+            datasets: [{
+              label: 'Total CBM (m³)',
+              data: sdjCities.map((c) => Number(c[1].toFixed(2))),
+              backgroundColor: t.teal,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ` CBM: ${fmtDec(ctx.parsed.x)} m³`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text } }
+            }
+          }
+        }));
+
+        // Tabel daftar tujuan Cover Sidoarjo
+        const sortKey = state.sidoarjoTable.sortKey;
+        const dir = state.sidoarjoTable.sortDir === 'asc' ? 1 : -1;
+        const dests = Array.from(sdjDestMap.values()).map((d) => ({
+          ...d,
+          share: agg.sdjCbm > 0 ? (d.cbm / agg.sdjCbm) * 100 : 0
+        })).sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+          return String(av).localeCompare(String(bv), 'id') * dir;
+        });
+
+        state.currentSidoarjoList = dests;
+        updateSortIndicators('[data-sdj-sort]', sortKey, state.sidoarjoTable.sortDir);
+
+        const tbody = document.getElementById('sidoarjoTableBody');
+        const tfoot = document.getElementById('sidoarjoTableFoot');
+
+        if (dests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted)">Belum ada data Cover DC Sidoarjo pada filter aktif.</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = dests.map((d) => `
+          <tr class="clickable-row" data-open-shipto="${escapeHtml(d.shipTo)}">
+            <td style="font-weight:600" class="tabular-nums">${escapeHtml(d.shipTo)}</td>
+            <td class="wrap-cell">${escapeHtml(d.shipToName)}</td>
+            <td>${escapeHtml(d.city)}</td>
+            <td>${escapeHtml(d.wilayah)}</td>
+            <td>${escapeHtml(d.brand)}</td>
+            <td class="num">${fmtInt(d.rowCount)}</td>
+            <td class="num">${fmtInt(d.orderkey)}</td>
+            <td class="num">${fmtDec(d.cbm)}</td>
+            <td class="num">${fmtPct(d.share)}</td>
+          </tr>
+        `).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="5">Total Cover DC Sidoarjo (${fmtInt(dests.length)} tujuan)</td>
+            <td class="num">${fmtInt(agg.sdjRows)}</td>
+            <td class="num">${fmtInt(agg.sdjOrder)}</td>
+            <td class="num">${fmtDec(agg.sdjCbm)}</td>
+            <td class="num">100,0%</td>
+          </tr>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         PAGE 4: DATA DETAIL TABLE
+         --------------------------------------------------------------------- */
+      function getSortedDetailRows() {
+        const key = state.detailTable.sortKey;
+        const dir = state.detailTable.sortDir === 'asc' ? 1 : -1;
+        const copy = [...state.filteredRows];
+        copy.sort((a, b) => {
+          const av = a[key];
+          const bv = b[key];
+          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+          return String(av ?? '').localeCompare(String(bv ?? ''), 'id') * dir;
+        });
+        return copy;
+      }
+
+      function renderDetailTable(agg) {
+        const sorted = getSortedDetailRows();
+        const pageSize = state.detailTable.pageSize;
+        const total = sorted.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (state.detailTable.page > totalPages) state.detailTable.page = totalPages;
+
+        const startIdx = (state.detailTable.page - 1) * pageSize;
+        const slice = sorted.slice(startIdx, startIdx + pageSize);
+
+        updateSortIndicators('[data-detail-sort]', state.detailTable.sortKey, state.detailTable.sortDir);
+
+        const tbody = document.getElementById('detailTableBody');
+        const tfoot = document.getElementById('detailTableFoot');
+
+        if (total === 0) {
+          tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:32px;color:var(--text-muted)">Belum ada data pada filter aktif.</td></tr>';
+          tfoot.innerHTML = '';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const areaBadge = r.area === 'DK'
+              ? '<span class="badge badge-dk">DK</span>'
+              : (r.area === 'LK' ? '<span class="badge badge-lk">LK</span>' : escapeHtml(r.area || '-'));
+            const coverBadge = r.cover === 'SIDOARJO'
+              ? `<span class="badge badge-sidoarjo">${escapeHtml(r.coverRoute)}</span>`
+              : `<span class="badge badge-direct">${escapeHtml(r.coverRoute)}</span>`;
+            const flagBadge = r.isFlagged
+              ? `<span class="badge badge-flag" title="${escapeHtml(r.flags.map((f) => f.label).join(', '))}">${fmtInt(r.flagCount)} Flag</span>`
+              : '<span class="badge badge-ok">Valid</span>';
+
+            return `
+              <tr class="clickable-row" data-row-id="${r.id}">
+                <td style="font-weight:600" class="tabular-nums">${escapeHtml(r.shipTo)}</td>
+                <td class="wrap-cell">${escapeHtml(r.shipToName)}</td>
+                <td>${escapeHtml(r.city || '-')}</td>
+                <td>${escapeHtml(r.wilayah)}</td>
+                <td>${escapeHtml(r.tipeTujuan)}</td>
+                <td>${escapeHtml(r.brand)}</td>
+                <td>${escapeHtml(r.owner)}</td>
+                <td>${escapeHtml(r.typeOrder)}</td>
+                <td>${areaBadge}</td>
+                <td class="num">${fmtInt(r.orderkey)}</td>
+                <td class="num">${fmtInt(r.externorderkey)}</td>
+                <td class="num" style="font-weight:600">${fmtDec(r.cbm)}</td>
+                <td class="num">${fmtDec(r.cbmPerOrderkey, 3)}</td>
+                <td title="${escapeHtml(r.dateLabel)}">${escapeHtml(r.periodLabel)}</td>
+                <td>${escapeHtml(r.dcName)}</td>
+                <td>${coverBadge}</td>
+                <td>${flagBadge}</td>
+              </tr>
+            `;
+          }).join('');
+
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="9">Total Data Terfilter (${fmtInt(total)} baris)</td>
+              <td class="num">${fmtInt(agg.totalOrderkey)}</td>
+              <td class="num">${fmtInt(agg.totalExternorderkey)}</td>
+              <td class="num">${fmtDec(agg.totalCbm)}</td>
+              <td colspan="5">Rata-rata CBM/Orderkey: ${fmtDec(agg.avgCbmPerOrder, 3)} m³</td>
+            </tr>
+          `;
+        }
+
+        const shownFrom = total === 0 ? 0 : startIdx + 1;
+        const shownTo = Math.min(startIdx + pageSize, total);
+        document.getElementById('detailPageInfo').textContent = `Menampilkan ${fmtInt(shownFrom)}–${fmtInt(shownTo)} dari ${fmtInt(total)} baris`;
+        document.getElementById('detailPageNum').textContent = `Hal ${fmtInt(state.detailTable.page)} / ${fmtInt(totalPages)}`;
+        document.getElementById('detailPrevBtn').disabled = state.detailTable.page <= 1;
+        document.getElementById('detailNextBtn').disabled = state.detailTable.page >= totalPages;
+      }
+
+      /* ---------------------------------------------------------------------
+         PAGE 5: DATA QUALITY
+         --------------------------------------------------------------------- */
+      function renderQualityPage(agg) {
+        document.getElementById('dqCountZero').textContent = fmtInt(agg.flagZero);
+        document.getElementById('dqCountAnomaly').textContent = fmtInt(agg.flagAnomaly);
+        document.getElementById('dqCountDiff').textContent = fmtInt(agg.flagDiff);
+
+        const codeFilter = state.qualityTable.flagFilter;
+        const flaggedList = state.filteredRows.filter((r) => {
+          if (!r.isFlagged) return false;
+          if (codeFilter === 'ALL') return true;
+          return r.flags.some((f) => f.code === codeFilter);
+        });
+
+        state.currentQualityRows = flaggedList;
+
+        const pageSize = state.qualityTable.pageSize;
+        const total = flaggedList.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (state.qualityTable.page > totalPages) state.qualityTable.page = totalPages;
+
+        const startIdx = (state.qualityTable.page - 1) * pageSize;
+        const slice = flaggedList.slice(startIdx, startIdx + pageSize);
+
+        const tbody = document.getElementById('qualityTableBody');
+        if (total === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--text-muted)">Tidak ditemukan baris bermasalah untuk filter ini.</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => `
+            <tr class="clickable-row" data-row-id="${r.id}">
+              <td style="font-weight:600" class="tabular-nums">${escapeHtml(r.shipTo)}</td>
+              <td class="wrap-cell">${escapeHtml(r.shipToName)}</td>
+              <td>${escapeHtml(r.city || '(Kosong)')}</td>
+              <td>${escapeHtml(r.dateLabel)}</td>
+              <td>${r.area === 'DK' ? '<span class="badge badge-dk">DK</span>' : '<span class="badge badge-lk">LK</span>'}</td>
+              <td class="num">${fmtInt(r.orderkey)}</td>
+              <td class="num">${fmtInt(r.externorderkey)}</td>
+              <td class="num" style="color:${r.selisihOrder !== 0 ? 'var(--accent-red)' : 'inherit'};font-weight:600">${fmtInt(r.selisihOrder)}</td>
+              <td class="num">${fmtDec(r.cbm)}</td>
+              <td>${r.flags.map((f) => `<span class="badge badge-flag" style="margin:1px">${escapeHtml(f.label)}</span>`).join(' ')}</td>
+              <td class="wrap-cell" style="color:var(--text-secondary)">${escapeHtml(r.flags.map((f) => f.detail).join(' '))}</td>
+            </tr>
+          `).join('');
+        }
+
+        const shownFrom = total === 0 ? 0 : startIdx + 1;
+        const shownTo = Math.min(startIdx + pageSize, total);
+        document.getElementById('qualityPageInfo').textContent = `Menampilkan ${fmtInt(shownFrom)}–${fmtInt(shownTo)} dari ${fmtInt(total)} baris bermasalah`;
+        document.getElementById('qualityPageNum').textContent = `Hal ${fmtInt(state.qualityTable.page)} / ${fmtInt(totalPages)}`;
+        document.getElementById('qualityPrevBtn').disabled = state.qualityTable.page <= 1;
+        document.getElementById('qualityNextBtn').disabled = state.qualityTable.page >= totalPages;
+      }
+
+      function updateSortIndicators(selector, activeKey, activeDir) {
+        document.querySelectorAll(selector).forEach((th) => {
+          const span = th.querySelector('.sort-indicator');
+          if (!span) return;
+          const attr = th.getAttribute('data-detail-sort') || th.getAttribute('data-city-sort') || th.getAttribute('data-sdj-sort');
+          span.textContent = attr === activeKey ? (activeDir === 'asc' ? '▲' : '▼') : '';
+        });
+      }
+
+      /* =====================================================================
+         11. SLIDE-OVER PANEL DETAIL TUJUAN
+         ===================================================================== */
+      function openDetailDrawer({ row = null, shipTo = null }) {
+        const agg = state.currentAgg || computeAggregations(state.filteredRows);
+        const targetCode = row ? row.shipTo : shipTo;
+        const destSummary = agg.destMap.get(targetCode);
+        if (!destSummary) return;
+
+        document.getElementById('drawerShipTo').textContent = `Kode Tujuan: ${destSummary.shipTo} · ${destSummary.city}`;
+        document.getElementById('drawerTitle').textContent = destSummary.shipToName;
+
+        const barW = Math.min(100, destSummary.share).toFixed(1);
+        const avgDestOrder = destSummary.orderkey > 0 ? destSummary.cbm / destSummary.orderkey : 0;
+
+        let rowSection = '';
+        if (row) {
+          const flagHtml = row.isFlagged
+            ? row.flags.map((f) => `<div style="padding:8px 10px;border-radius:6px;background:var(--accent-red-soft);color:var(--accent-red);font-size:12px;margin-top:6px"><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(f.detail)}</div>`).join('')
+            : '<div style="padding:8px 10px;border-radius:6px;background:var(--accent-green-soft);color:var(--accent-green);font-size:12px;margin-top:6px">Baris ini valid tanpa Data Quality Flag.</div>';
+
+          rowSection = `
+            <div>
+              <div class="drawer-section-title">Detail Baris Dipilih (${escapeHtml(row.dateLabel)})</div>
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-key">Periode</span><span class="kv-val">${escapeHtml(row.periodLabel)} (${escapeHtml(row.dateLabel)})</span></div>
+                <div class="kv-row"><span class="kv-key">Total Orderkey</span><span class="kv-val tabular-nums">${fmtInt(row.orderkey)}</span></div>
+                <div class="kv-row"><span class="kv-key">Total Externorderkey</span><span class="kv-val tabular-nums">${fmtInt(row.externorderkey)}</span></div>
+                <div class="kv-row"><span class="kv-key">CBM Baris Ini</span><span class="kv-val tabular-nums">${fmtDec(row.cbm)} m³</span></div>
+                <div class="kv-row"><span class="kv-key">CBM / Orderkey</span><span class="kv-val tabular-nums">${fmtDec(row.cbmPerOrderkey, 3)} m³</span></div>
+                <div class="kv-row"><span class="kv-key">DC Name</span><span class="kv-val">${escapeHtml(row.dcName)}</span></div>
+              </div>
+              ${flagHtml}
+            </div>
+          `;
+        }
+
+        document.getElementById('drawerBody').innerHTML = `
+          <div>
+            <div class="drawer-section-title">Posisi &amp; Akumulasi Tujuan (Data Terfilter)</div>
+            <div class="drawer-stat-grid">
+              <div class="drawer-stat-box">
+                <div class="drawer-stat-label">Ranking CBM</div>
+                <div class="drawer-stat-val tabular-nums">#${fmtInt(destSummary.rank)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">dari ${fmtInt(agg.uniqueDestCount)}</span></div>
+              </div>
+              <div class="drawer-stat-box">
+                <div class="drawer-stat-label">Kontribusi CBM</div>
+                <div class="drawer-stat-val tabular-nums">${fmtPct(destSummary.share)}</div>
+                <div class="inline-bar-track" style="width:100%;margin-top:6px"><div class="inline-bar-fill" style="width:${barW}%"></div></div>
+              </div>
+              <div class="drawer-stat-box">
+                <div class="drawer-stat-label">Total CBM Tujuan</div>
+                <div class="drawer-stat-val tabular-nums">${fmtDec(destSummary.cbm)} m³</div>
+              </div>
+              <div class="drawer-stat-box">
+                <div class="drawer-stat-label">Total Orderkey Tujuan</div>
+                <div class="drawer-stat-val tabular-nums">${fmtInt(destSummary.orderkey)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="drawer-section-title">Profil Tujuan</div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-key">City / Wilayah</span><span class="kv-val">${escapeHtml(destSummary.city)} · ${escapeHtml(destSummary.wilayah)}</span></div>
+              <div class="kv-row"><span class="kv-key">Tipe Tujuan / Brand</span><span class="kv-val">${escapeHtml(destSummary.tipeTujuan)} · ${escapeHtml(destSummary.brand)}</span></div>
+              <div class="kv-row"><span class="kv-key">Area / Cover Route</span><span class="kv-val">${escapeHtml(destSummary.area)} · ${escapeHtml(destSummary.coverRoute)}</span></div>
+              <div class="kv-row"><span class="kv-key">Jumlah Transaksi Terfilter</span><span class="kv-val tabular-nums">${fmtInt(destSummary.rowCount)} baris</span></div>
+              <div class="kv-row"><span class="kv-key">Rata-rata CBM / Orderkey</span><span class="kv-val tabular-nums">${fmtDec(avgDestOrder, 3)} m³</span></div>
+            </div>
+          </div>
+
+          ${rowSection}
+        `;
+
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('detailDrawer').classList.add('open');
+      }
+
+      function closeDetailDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('detailDrawer').classList.remove('open');
+      }
+
+      /* =====================================================================
+         12. EXPORT CSV HELPER
+         ===================================================================== */
+      function downloadCsv(filename, headers, rowsMatrix) {
+        const esc = (v) => {
+          const s = String(v ?? '');
+          return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = [headers.map(esc).join(',')];
+        for (let i = 0; i < rowsMatrix.length; i++) {
+          lines.push(rowsMatrix[i].map(esc).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportFilteredDetailCsv() {
+        const rows = getSortedDetailRows();
+        const headers = [
+          'Ship to', 'Ship to Name', 'City', 'Wilayah', 'Tipe Tujuan', 'Brand',
+          'Owner', 'Type Order', 'Area', 'Total Orderkey', 'Total Externorderkey',
+          'CBM', 'CBM per Orderkey', 'Periode', 'Tanggal', 'DC Name', 'Cover Route', 'Flag'
+        ];
+        const matrix = rows.map((r) => [
+          r.shipTo, r.shipToName, r.city, r.wilayah, r.tipeTujuan, r.brand,
+          r.owner, r.typeOrder, r.area, r.orderkey, r.externorderkey,
+          r.cbm, Number(r.cbmPerOrderkey.toFixed(4)), r.periodLabel, r.dateLabel,
+          r.dcName, r.coverRoute, r.isFlagged ? r.flags.map((f) => f.label).join('; ') : 'Valid'
+        ]);
+        downloadCsv('demand-plan-dc-ahi-jababeka.csv', headers, matrix);
+      }
+
+      /* =====================================================================
+         13. THEME (DARK / LIGHT MODE - HANYA PREFERENSI TAMPILAN)
+         ===================================================================== */
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem('demand_plan_theme'); } catch (_) {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        applyTheme(isDark);
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+        try { localStorage.setItem('demand_plan_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        if (!state.isLoading && state.rawRows.length > 0) {
+          renderActivePage();
+        }
+      }
+
+      /* =====================================================================
+         14. EVENT HANDLERS & BOOTSTRAP
+         ===================================================================== */
+      function switchPage(pageName) {
+        state.activePage = pageName;
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.page === pageName);
+        });
+        closeMobileSidebar();
+        renderActivePage();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarBackdrop').classList.add('open');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+      }
+
+      function bindEvents() {
+        // Sidebar Navigation
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.addEventListener('click', () => switchPage(btn.dataset.page));
+        });
+
+        // KPI clickable jumps
+        document.querySelectorAll('.kpi-card[data-jump]').forEach((card) => {
+          card.addEventListener('click', () => switchPage(card.dataset.jump));
+        });
+
+        // Mobile sidebar drawer
+        document.getElementById('menuToggleBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+        // Header actions
+        document.getElementById('refreshBtn').addEventListener('click', () => fetchSheetData(true));
+        document.getElementById('retryBtn').addEventListener('click', () => fetchSheetData(true));
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          applyTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        // Global filters
+        document.getElementById('filterPeriode').addEventListener('change', (e) => {
+          state.filters.periode = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterArea').addEventListener('change', (e) => {
+          state.filters.area = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterWilayah').addEventListener('change', (e) => {
+          state.filters.wilayah = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterTipe').addEventListener('change', (e) => {
+          state.filters.tipeTujuan = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterBrand').addEventListener('change', (e) => {
+          state.filters.brand = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterCover').addEventListener('change', (e) => {
+          state.filters.coverRoute = e.target.value;
+          applyFiltersAndRender();
+        });
+
+        let searchTimer = null;
+        document.getElementById('filterSearch').addEventListener('input', (e) => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            state.filters.search = e.target.value;
+            applyFiltersAndRender();
+          }, 180);
+        });
+
+        // City multi-select popover
+        const cityTrigger = document.getElementById('cityTriggerBtn');
+        const cityPopover = document.getElementById('cityPopover');
+        cityTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = cityPopover.classList.toggle('open');
+          cityTrigger.setAttribute('aria-expanded', String(isOpen));
+          if (isOpen) document.getElementById('citySearchInput').focus();
+        });
+        document.addEventListener('click', (e) => {
+          if (!document.getElementById('cityMultiselect').contains(e.target)) {
+            cityPopover.classList.remove('open');
+            cityTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.getElementById('citySearchInput').addEventListener('input', renderCityMultiselectList);
+        document.getElementById('cityOptionsList').addEventListener('change', (e) => {
+          if (e.target.type !== 'checkbox') return;
+          if (e.target.checked) state.filters.cities.add(e.target.value);
+          else state.filters.cities.delete(e.target.value);
+          renderCityMultiselectList();
+          applyFiltersAndRender();
+        });
+        document.getElementById('citySelectAllBtn').addEventListener('click', () => {
+          const q = (document.getElementById('citySearchInput').value || '').trim().toUpperCase();
+          (state.allCities || []).filter((c) => !q || c.includes(q)).forEach((c) => state.filters.cities.add(c));
+          renderCityMultiselectList();
+          applyFiltersAndRender();
+        });
+        document.getElementById('cityClearBtn').addEventListener('click', () => {
+          state.filters.cities.clear();
+          renderCityMultiselectList();
+          applyFiltersAndRender();
+        });
+
+        // Filter chip removal & Reset Filter
+        document.getElementById('activeFilterChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-clear-filter]');
+          if (!btn) return;
+          const k = btn.getAttribute('data-clear-filter');
+          if (k === 'periode') { state.filters.periode = 'ALL'; document.getElementById('filterPeriode').value = 'ALL'; }
+          if (k === 'area') { state.filters.area = 'ALL'; document.getElementById('filterArea').value = 'ALL'; }
+          if (k === 'cities') { state.filters.cities.clear(); renderCityMultiselectList(); }
+          if (k === 'wilayah') { state.filters.wilayah = 'ALL'; document.getElementById('filterWilayah').value = 'ALL'; }
+          if (k === 'tipeTujuan') { state.filters.tipeTujuan = 'ALL'; document.getElementById('filterTipe').value = 'ALL'; }
+          if (k === 'brand') { state.filters.brand = 'ALL'; document.getElementById('filterBrand').value = 'ALL'; }
+          if (k === 'coverRoute') { state.filters.coverRoute = 'ALL'; document.getElementById('filterCover').value = 'ALL'; }
+          if (k === 'search') { state.filters.search = ''; document.getElementById('filterSearch').value = ''; }
+          applyFiltersAndRender();
+        });
+
+        document.getElementById('resetFilterBtn').addEventListener('click', () => {
+          state.filters = {
+            periode: 'ALL',
+            area: 'ALL',
+            cities: new Set(),
+            wilayah: 'ALL',
+            tipeTujuan: 'ALL',
+            brand: 'ALL',
+            coverRoute: 'ALL',
+            search: ''
+          };
+          document.getElementById('filterPeriode').value = 'ALL';
+          document.getElementById('filterArea').value = 'ALL';
+          document.getElementById('filterWilayah').value = 'ALL';
+          document.getElementById('filterTipe').value = 'ALL';
+          document.getElementById('filterBrand').value = 'ALL';
+          document.getElementById('filterCover').value = 'ALL';
+          document.getElementById('filterSearch').value = '';
+          document.getElementById('citySearchInput').value = '';
+          renderCityMultiselectList();
+          applyFiltersAndRender();
+        });
+
+        // Sorting & Pagination: Detail Table
+        document.querySelectorAll('[data-detail-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-detail-sort');
+            if (state.detailTable.sortKey === key) {
+              state.detailTable.sortDir = state.detailTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.detailTable.sortKey = key;
+              state.detailTable.sortDir = 'desc';
+            }
+            state.detailTable.page = 1;
+            renderDetailTable(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+
+        document.getElementById('detailPageSize').addEventListener('change', (e) => {
+          state.detailTable.pageSize = parseInt(e.target.value, 10) || 25;
+          state.detailTable.page = 1;
+          renderDetailTable(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+        document.getElementById('detailPrevBtn').addEventListener('click', () => {
+          if (state.detailTable.page > 1) {
+            state.detailTable.page--;
+            renderDetailTable(state.currentAgg || computeAggregations(state.filteredRows));
+          }
+        });
+        document.getElementById('detailNextBtn').addEventListener('click', () => {
+          state.detailTable.page++;
+          renderDetailTable(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+
+        // Sorting & Search: City Summary Table
+        document.querySelectorAll('[data-city-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-city-sort');
+            if (state.cityTable.sortKey === key) {
+              state.cityTable.sortDir = state.cityTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.cityTable.sortKey = key;
+              state.cityTable.sortDir = 'desc';
+            }
+            renderCitySummaryTable(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+        document.getElementById('cityTableSearch').addEventListener('input', (e) => {
+          state.cityTable.search = e.target.value;
+          renderCitySummaryTable(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+
+        // Sorting: Cover Sidoarjo Table
+        document.querySelectorAll('[data-sdj-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-sdj-sort');
+            if (state.sidoarjoTable.sortKey === key) {
+              state.sidoarjoTable.sortDir = state.sidoarjoTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.sidoarjoTable.sortKey = key;
+              state.sidoarjoTable.sortDir = 'desc';
+            }
+            renderSidoarjoPage(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+
+        // Quality Filter Tabs & Pagination
+        document.querySelectorAll('[data-dq-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-dq-filter]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.qualityTable.flagFilter = btn.getAttribute('data-dq-filter');
+            state.qualityTable.page = 1;
+            renderQualityPage(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+        document.getElementById('qualityPageSize').addEventListener('change', (e) => {
+          state.qualityTable.pageSize = parseInt(e.target.value, 10) || 25;
+          state.qualityTable.page = 1;
+          renderQualityPage(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+        document.getElementById('qualityPrevBtn').addEventListener('click', () => {
+          if (state.qualityTable.page > 1) {
+            state.qualityTable.page--;
+            renderQualityPage(state.currentAgg || computeAggregations(state.filteredRows));
+          }
+        });
+        document.getElementById('qualityNextBtn').addEventListener('click', () => {
+          state.qualityTable.page++;
+          renderQualityPage(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+
+        // Row click -> Slide-over Detail Drawer (Event Delegation)
+        document.addEventListener('click', (e) => {
+          const rowEl = e.target.closest('tr[data-row-id]');
+          if (rowEl) {
+            const id = parseInt(rowEl.getAttribute('data-row-id'), 10);
+            const row = state.filteredRows.find((r) => r.id === id);
+            if (row) openDetailDrawer({ row });
+            return;
+          }
+          const shipEl = e.target.closest('tr[data-open-shipto]');
+          if (shipEl) {
+            openDetailDrawer({ shipTo: shipEl.getAttribute('data-open-shipto') });
+          }
+        });
+
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDetailDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDetailDrawer);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDetailDrawer();
+        });
+
+        // CSV Exports
+        document.getElementById('exportDetailCsvBtn').addEventListener('click', exportFilteredDetailCsv);
+        document.getElementById('exportCityCsvBtn').addEventListener('click', () => {
+          const agg = state.currentAgg || computeAggregations(state.filteredRows);
+          downloadCsv(
+            'ringkasan-city-dc-ahi-jababeka.csv',
+            ['City', 'Wilayah', 'Jumlah Tujuan', 'Total Orderkey', 'Total CBM', '% Kontribusi'],
+            agg.cities.map((c) => [c.city, c.wilayah, c.destCount, c.orderkey, c.cbm, Number(c.share.toFixed(2))])
+          );
+        });
+        document.getElementById('exportSidoarjoCsvBtn').addEventListener('click', () => {
+          const list = state.currentSidoarjoList || [];
+          downloadCsv(
+            'cover-dc-sidoarjo-dc-ahi-jababeka.csv',
+            ['Ship to', 'Ship to Name', 'City', 'Wilayah', 'Brand', 'Jumlah Baris', 'Total Orderkey', 'Total CBM', '% Cover Sidoarjo'],
+            list.map((d) => [d.shipTo, d.shipToName, d.city, d.wilayah, d.brand, d.rowCount, d.orderkey, d.cbm, Number(d.share.toFixed(2))])
+          );
+        });
+        document.getElementById('exportQualityCsvBtn').addEventListener('click', () => {
+          const list = state.currentQualityRows || [];
+          downloadCsv(
+            'data-quality-flag-dc-ahi-jababeka.csv',
+            ['Ship to', 'Ship to Name', 'City', 'Tanggal', 'Area', 'Orderkey', 'Externorderkey', 'Selisih', 'CBM', 'Flag', 'Penjelasan'],
+            list.map((r) => [
+              r.shipTo, r.shipToName, r.city, r.dateLabel, r.area, r.orderkey,
+              r.externorderkey, r.selisihOrder, r.cbm,
+              r.flags.map((f) => f.label).join('; '),
+              r.flags.map((f) => f.detail).join(' ')
+            ])
+          );
+        });
+      }
+
+      function init() {
+        initTheme();
+        bindEvents();
+        fetchSheetData(false);
+        state.refreshTimer = setInterval(() => fetchSheetData(false), CONFIG.REFRESH_INTERVAL_MS);
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
