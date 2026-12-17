@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demand Plan Dashboard - DC AHI Jababeka</title>
-  <meta name="description" content="Enterprise Supply Chain & Distribution Planning Dashboard untuk monitoring demand plan, volume CBM, analisis wilayah, dan kualitas data DC AHI Jababeka." />
-  <meta property="og:title" content="Demand Plan Dashboard - DC AHI Jababeka" />
-  <meta property="og:description" content="Dashboard Demand Plan & Distribution Planning DC AHI Jababeka berbasis data aktual Google Sheets." />
+  <title>Dashboard Planner - NDC AHI Jababeka</title>
+  <meta name="description" content="Dashboard Planner - NDC AHI Jababeka untuk monitoring Supply Chain Managemen, volume CBM, analisis wilayah, dan kualitas data." />
+  <meta property="og:title" content="Dashboard Planner - NDC AHI Jababeka" />
+  <meta property="og:description" content="Dashboard Planner - NDC AHI Jababeka berbasis data aktual Google Sheets." />
   <meta property="og:type" content="website" />
 
   <!-- Google Fonts: Inter -->
@@ -496,7 +496,7 @@
 
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
     }
@@ -510,7 +510,7 @@
     }
 
     .filter-field.field-search {
-      grid-column: span 2;
+      grid-column: span 1;
     }
 
     .filter-label {
@@ -1240,11 +1240,249 @@
     }
 
     /* =========================================================================
+       LOGIN OVERLAY & AZKO GLOWING LINE LOGO
+       ========================================================================= */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 22% 20%, rgba(227, 30, 36, 0.20), transparent 46%),
+        radial-gradient(circle at 80% 80%, rgba(185, 28, 28, 0.18), transparent 48%),
+        linear-gradient(155deg, #07111F 0%, #0B192C 52%, #081322 100%);
+      transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), visibility 280ms ease;
+    }
+
+    .login-overlay.hidden-login {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 29, 48, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      color: #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .azko-logo-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0 4px;
+    }
+
+    .azko-logo-svg {
+      width: 280px;
+      max-width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .azko-base-line {
+      fill: #E31E24;
+      fill-rule: evenodd;
+      stroke: rgba(255, 110, 110, 0.72);
+      stroke-width: 1.4;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 12px rgba(227, 30, 36, 0.35));
+    }
+
+    .azko-frame-base {
+      fill: rgba(227, 30, 36, 0.05);
+      stroke: rgba(227, 30, 36, 0.42);
+      stroke-width: 1.3;
+    }
+
+    .azko-glow-line {
+      fill: none;
+      fill-rule: evenodd;
+      stroke: url(#azkoLightGrad);
+      stroke-width: 2.6;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-dasharray: 64 240;
+      animation: azkoLineLight 3.2s linear infinite;
+      filter: url(#azkoGlowFilter);
+    }
+
+    .azko-glow-line-2 {
+      fill: none;
+      fill-rule: evenodd;
+      stroke: #FF4D4D;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-dasharray: 34 270;
+      animation: azkoLineLightReverse 4.1s linear infinite;
+      filter: url(#azkoGlowFilter);
+      opacity: 0.95;
+    }
+
+    .azko-frame-glow {
+      fill: none;
+      stroke: url(#azkoFrameGrad);
+      stroke-width: 2;
+      stroke-dasharray: 90 660;
+      animation: azkoFrameLight 4.5s linear infinite;
+      filter: url(#azkoGlowFilter);
+    }
+
+    @keyframes azkoLineLight {
+      from { stroke-dashoffset: 304; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes azkoLineLightReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 304; }
+    }
+
+    @keyframes azkoFrameLight {
+      from { stroke-dashoffset: 750; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .azko-glow-line, .azko-glow-line-2, .azko-frame-glow {
+        animation: none;
+        stroke-dasharray: none;
+      }
+    }
+
+    .login-heading {
+      text-align: center;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.015em;
+    }
+
+    .login-subtitle {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .login-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #CBD5E1;
+    }
+
+    .login-input {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(11, 21, 38, 0.85);
+      color: #F8FAFC;
+      font-size: 13.5px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .login-input:focus {
+      outline: none;
+      border-color: #2DD4BF;
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
+    }
+
+    .login-submit-btn {
+      height: 42px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #0D9488 0%, #2563EB 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter var(--transition), transform var(--transition);
+    }
+
+    .login-submit-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .login-submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .login-sync-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #94A3B8;
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .sidebar-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-logout-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition);
+    }
+
+    .sidebar-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* =========================================================================
        RESPONSIVE BREAKPOINTS
        ========================================================================= */
     @media (max-width: 1200px) {
       .filter-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .filter-field.field-search {
         grid-column: span 2;
@@ -1306,7 +1544,7 @@
        PRINT STYLES
        ========================================================================= */
     @media print {
-      .sidebar, .sidebar-backdrop, .menu-toggle, .header-actions, .filter-card,
+      .login-overlay, .sidebar, .sidebar-backdrop, .menu-toggle, .header-actions, .filter-card,
       .table-pagination, .table-toolbar-actions, .detail-drawer, .drawer-backdrop {
         display: none !important;
       }
@@ -1333,6 +1571,87 @@
   </style>
 </head>
 <body>
+  <!-- Login Overlay dengan Logo AZKO Cahaya di Garis -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="azko-logo-stage">
+        <svg class="azko-logo-svg" viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg" aria-label="Logo AZKO">
+          <defs>
+            <filter id="azkoGlowFilter" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.6" result="blur1" />
+              <feGaussianBlur stdDeviation="5.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="azkoLightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF3B30" />
+              <stop offset="50%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#E31E24" />
+            </linearGradient>
+            <linearGradient id="azkoFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E31E24" />
+              <stop offset="50%" stop-color="#FF8A8A" />
+              <stop offset="100%" stop-color="#DC2626" />
+            </linearGradient>
+          </defs>
+
+          <!-- Bingkai Geometris -->
+          <rect class="azko-frame-base" x="14" y="10" width="332" height="92" rx="14" />
+          <rect class="azko-frame-glow" x="14" y="10" width="332" height="92" rx="14" />
+
+          <!-- Garis Dasar Huruf AZKO -->
+          <path class="azko-base-line" d="
+            M 42 84 L 66 26 L 74 26 L 98 84 L 84 84 L 78 68 L 62 68 L 56 84 Z M 65 56 L 75 56 L 70 40 Z
+            M 114 26 L 166 26 L 166 37 L 130 73 L 166 73 L 166 84 L 112 84 L 112 73 L 148 37 L 114 37 Z
+            M 184 26 L 197 26 L 197 50 L 222 26 L 238 26 L 210 53 L 240 84 L 223 84 L 197 57 L 197 84 L 184 84 Z
+            M 286 25 C 306 25 318 37 318 55 C 318 73 306 85 286 85 C 266 85 254 73 254 55 C 254 37 266 25 286 25 Z M 286 37 C 273 37 267 44 267 55 C 267 66 273 73 286 73 C 299 73 305 66 305 55 C 305 44 299 37 286 37 Z
+          " />
+
+          <!-- Cahaya Utama Mengalir di Garis AZKO -->
+          <path class="azko-glow-line" d="
+            M 42 84 L 66 26 L 74 26 L 98 84 L 84 84 L 78 68 L 62 68 L 56 84 Z M 65 56 L 75 56 L 70 40 Z
+            M 114 26 L 166 26 L 166 37 L 130 73 L 166 73 L 166 84 L 112 84 L 112 73 L 148 37 L 114 37 Z
+            M 184 26 L 197 26 L 197 50 L 222 26 L 238 26 L 210 53 L 240 84 L 223 84 L 197 57 L 197 84 L 184 84 Z
+            M 286 25 C 306 25 318 37 318 55 C 318 73 306 85 286 85 C 266 85 254 73 254 55 C 254 37 266 25 286 25 Z M 286 37 C 273 37 267 44 267 55 C 267 66 273 73 286 73 C 299 73 305 66 305 55 C 305 44 299 37 286 37 Z
+          " />
+
+          <!-- Cahaya Sekunder Mengalir di Garis AZKO -->
+          <path class="azko-glow-line-2" d="
+            M 42 84 L 66 26 L 74 26 L 98 84 L 84 84 L 78 68 L 62 68 L 56 84 Z M 65 56 L 75 56 L 70 40 Z
+            M 114 26 L 166 26 L 166 37 L 130 73 L 166 73 L 166 84 L 112 84 L 112 73 L 148 37 L 114 37 Z
+            M 184 26 L 197 26 L 197 50 L 222 26 L 238 26 L 210 53 L 240 84 L 223 84 L 197 57 L 197 84 L 184 84 Z
+            M 286 25 C 306 25 318 37 318 55 C 318 73 306 85 286 85 C 266 85 254 73 254 55 C 254 37 266 25 286 25 Z M 286 37 C 273 37 267 44 267 55 C 267 66 273 73 286 73 C 299 73 305 66 305 55 C 305 44 299 37 286 37 Z
+          " />
+        </svg>
+      </div>
+
+      <div class="login-heading">
+        <h2 id="loginTitle" class="login-title">Dashboard Planner - NDC AHI Jababeka</h2>
+        <p class="login-subtitle">Supply Chain Managemen</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="login-field">
+          <label for="loginUserInput">Nama Planner / User</label>
+          <input id="loginUserInput" class="login-input" type="text" value="Planner DC Jababeka" placeholder="Masukkan nama Anda..." required />
+        </div>
+        <div class="login-field">
+          <label for="loginUnitInput">Unit / Departemen</label>
+          <input id="loginUnitInput" class="login-input" type="text" value="Distribution Planning" placeholder="Contoh: Distribution Planning" />
+        </div>
+        <button id="loginSubmitBtn" class="login-submit-btn" type="submit">
+          <span>Masuk ke Dashboard</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <div id="loginSyncHint" class="login-sync-hint tabular-nums">Menghubungkan ke data Google Sheets...</div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Mobile Backdrop -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -1348,8 +1667,8 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">DC AHI Jababeka</div>
-          <div class="brand-sub">Demand &amp; Distribution Plan</div>
+          <div class="brand-title">NDC AHI Jababeka</div>
+          <div class="brand-sub">Supply Chain Managemen</div>
         </div>
       </div>
 
@@ -1381,6 +1700,10 @@
       <div class="sidebar-footer">
         <div id="sidebarSyncStatus">Auto-refresh tiap 60 detik</div>
         <div id="sidebarRowCount" class="tabular-nums">Menunggu data...</div>
+        <div class="sidebar-user-row">
+          <span id="sidebarUserLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Planner DC Jababeka</span>
+          <button id="logoutBtn" class="sidebar-logout-btn" type="button">Keluar</button>
+        </div>
       </div>
     </aside>
 
@@ -1393,7 +1716,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
           </button>
           <div>
-            <h1 class="page-heading">Demand Plan Dashboard - DC AHI Jababeka</h1>
+            <h1 class="page-heading">Dashboard Planner - NDC AHI Jababeka</h1>
           </div>
         </div>
 
@@ -1424,10 +1747,20 @@
         <section class="filter-card" aria-label="Filter Global">
           <div class="filter-grid">
             <div class="filter-field">
-              <label class="filter-label" for="filterPeriode">Periode</label>
+              <label class="filter-label" for="filterPeriode">Periode (Bulan)</label>
               <select id="filterPeriode" class="filter-select">
-                <option value="ALL">Semua Periode</option>
+                <option value="ALL">Semua Bulan</option>
               </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterDateFrom">Dari Tanggal</label>
+              <input id="filterDateFrom" class="filter-input tabular-nums" type="date" />
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterDateTo">Sampai Tanggal</label>
+              <input id="filterDateTo" class="filter-input tabular-nums" type="date" />
             </div>
 
             <div class="filter-field">
@@ -1633,12 +1966,17 @@
             </div>
           </div>
 
-          <!-- Chart 9: Multi-Period Trend (only displayed if >1 period in filteredData) -->
+          <!-- Chart 9: Multi-Period Trend (Bulanan atau Harian) -->
           <div id="trendChartCard" class="chart-card full-span hidden">
             <div class="card-header">
               <div>
                 <h2 class="card-title">Tren Total CBM &amp; Orderkey per Periode</h2>
-                <div class="card-subtitle">Perbandingan volume pengiriman (CBM) dan jumlah Orderkey lintas periode bulan</div>
+                <div id="trendChartSubtitle" class="card-subtitle">Perbandingan volume pengiriman (CBM) dan jumlah Orderkey lintas periode</div>
+              </div>
+              <div class="segmented-tabs" id="trendGranularityTabs">
+                <button class="seg-btn active" data-trend-mode="auto" type="button">Otomatis</button>
+                <button class="seg-btn" data-trend-mode="monthly" type="button">Per Bulan</button>
+                <button class="seg-btn" data-trend-mode="daily" type="button">Per Tanggal</button>
               </div>
             </div>
             <div class="chart-canvas-wrap">
@@ -2279,11 +2617,16 @@
         rawRows: [],
         filteredRows: [],
         activePage: 'overview',
+        trendGranularity: 'auto',
+        isAuthenticated: false,
+        currentUser: { name: 'Planner DC Jababeka', unit: 'Distribution Planning' },
         isLoading: true,
         isRefreshing: false,
         lastUpdated: null,
         filters: {
           periode: 'ALL',
+          dateFrom: '',
+          dateTo: '',
           area: 'ALL',
           cities: new Set(),
           wilayah: 'ALL',
@@ -2443,6 +2786,7 @@
           month,
           day,
           periodKey: `${year}-${mm}`,
+          dateKey: `${year}-${mm}-${dd}`,
           periodLabel: `${MONTH_NAMES_ID[month - 1]} ${year}`,
           dateLabel: `${dd} ${MONTH_NAMES_ID[month - 1]} ${year}`,
           timestamp: Date.UTC(year, month - 1, day)
@@ -2638,6 +2982,7 @@
             externorderkey,
             cbm,
             periodKey: parsedDate ? parsedDate.periodKey : 'UNKNOWN',
+            dateKey: parsedDate ? parsedDate.dateKey : '',
             periodLabel: parsedDate ? parsedDate.periodLabel : 'Tidak Diketahui',
             dateLabel: parsedDate ? parsedDate.dateLabel : (String(r[col.periode] ?? '').trim() || '-'),
             periodTimestamp: parsedDate ? parsedDate.timestamp : 0,
@@ -2694,11 +3039,19 @@
 
           document.getElementById('loadingSkeleton').classList.remove('visible');
           document.getElementById('sidebarRowCount').textContent = `${fmtInt(records.length)} baris aktual`;
+          const loginHint = document.getElementById('loginSyncHint');
+          if (loginHint) {
+            loginHint.textContent = `Data aktual siap (${fmtInt(records.length)} baris dari Google Sheets)`;
+          }
         } catch (err) {
           console.error('Fetch Google Sheets gagal:', err);
           state.isLoading = false;
           document.getElementById('loadingSkeleton').classList.remove('visible');
           showErrorBanner(err && err.message ? err.message : 'Gagal memuat data.');
+          const loginHint = document.getElementById('loginSyncHint');
+          if (loginHint) {
+            loginHint.textContent = 'Koneksi sheet perlu diperiksa — klik Masuk untuk melihat detail.';
+          }
           if (state.rawRows.length === 0) {
             renderActivePage();
           }
@@ -2767,10 +3120,24 @@
         const selPeriode = document.getElementById('filterPeriode');
         const prevPeriode = state.filters.periode;
         const periodsSorted = Array.from(periodMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-        selPeriode.innerHTML = '<option value="ALL">Semua Periode</option>' +
+        selPeriode.innerHTML = '<option value="ALL">Semua Bulan</option>' +
           periodsSorted.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join('');
         selPeriode.value = periodMap.has(prevPeriode) ? prevPeriode : 'ALL';
         state.filters.periode = selPeriode.value;
+
+        // Batas min/max tanggal dari data aktual
+        let minDateKey = '';
+        let maxDateKey = '';
+        for (let i = 0; i < rows.length; i++) {
+          const dk = rows[i].dateKey;
+          if (!dk) continue;
+          if (!minDateKey || dk < minDateKey) minDateKey = dk;
+          if (!maxDateKey || dk > maxDateKey) maxDateKey = dk;
+        }
+        const elFrom = document.getElementById('filterDateFrom');
+        const elTo = document.getElementById('filterDateTo');
+        if (minDateKey) { elFrom.min = minDateKey; elTo.min = minDateKey; }
+        if (maxDateKey) { elFrom.max = maxDateKey; elTo.max = maxDateKey; }
 
         const selWilayah = document.getElementById('filterWilayah');
         const prevWilayah = state.filters.wilayah;
@@ -2840,6 +3207,8 @@
         for (let i = 0; i < state.rawRows.length; i++) {
           const r = state.rawRows[i];
           if (f.periode !== 'ALL' && r.periodKey !== f.periode) continue;
+          if (f.dateFrom && (!r.dateKey || r.dateKey < f.dateFrom)) continue;
+          if (f.dateTo && (!r.dateKey || r.dateKey > f.dateTo)) continue;
           if (f.area !== 'ALL' && r.area !== f.area) continue;
           if (hasCityFilter && !f.cities.has(r.city)) continue;
           if (f.wilayah !== 'ALL' && r.wilayah !== f.wilayah) continue;
@@ -2859,6 +3228,12 @@
         renderActivePage();
       }
 
+      function formatIsoDateId(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+        const [y, m, d] = iso.split('-');
+        return `${d} ${MONTH_NAMES_ID[parseInt(m, 10) - 1]} ${y}`;
+      }
+
       function renderActiveFilterChips() {
         const container = document.getElementById('activeFilterChips');
         const f = state.filters;
@@ -2867,8 +3242,10 @@
         if (f.periode !== 'ALL') {
           const sel = document.getElementById('filterPeriode');
           const lbl = sel.options[sel.selectedIndex]?.text || f.periode;
-          chips.push({ key: 'periode', label: `Periode: ${lbl}` });
+          chips.push({ key: 'periode', label: `Bulan: ${lbl}` });
         }
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: `Dari: ${formatIsoDateId(f.dateFrom)}` });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: `Sampai: ${formatIsoDateId(f.dateTo)}` });
         if (f.area !== 'ALL') chips.push({ key: 'area', label: `Area: ${f.area}` });
         if (f.cities.size > 0) {
           const preview = Array.from(f.cities).slice(0, 2).join(', ');
@@ -2917,6 +3294,7 @@
         const brandMap = new Map();
         const tipeMap = new Map();
         const periodMap = new Map();
+        const dailyMap = new Map();
 
         let totalOrderkey = 0;
         let totalExternorderkey = 0;
@@ -3004,7 +3382,7 @@
           // Per Tipe Tujuan
           tipeMap.set(r.tipeTujuan, (tipeMap.get(r.tipeTujuan) || 0) + r.cbm);
 
-          // Per Periode
+          // Per Periode (Bulan)
           let p = periodMap.get(r.periodKey);
           if (!p) {
             p = { periodKey: r.periodKey, periodLabel: r.periodLabel, orderkey: 0, cbm: 0 };
@@ -3012,6 +3390,17 @@
           }
           p.orderkey += r.orderkey;
           p.cbm += r.cbm;
+
+          // Per Tanggal (Harian)
+          if (r.dateKey) {
+            let dp = dailyMap.get(r.dateKey);
+            if (!dp) {
+              dp = { dateKey: r.dateKey, periodLabel: r.dateLabel, orderkey: 0, cbm: 0 };
+              dailyMap.set(r.dateKey, dp);
+            }
+            dp.orderkey += r.orderkey;
+            dp.cbm += r.cbm;
+          }
         }
 
         const destinations = Array.from(destMap.values()).sort((a, b) => b.cbm - a.cbm);
@@ -3031,6 +3420,7 @@
 
         const regions = Array.from(wilayahMap.values()).sort((a, b) => b.cbm - a.cbm);
         const periods = Array.from(periodMap.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+        const dailyPeriods = Array.from(dailyMap.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
         return {
           rowCount: rows.length,
@@ -3058,7 +3448,8 @@
           regions,
           brandMap,
           tipeMap,
-          periods
+          periods,
+          dailyPeriods
         };
       }
 
@@ -3114,36 +3505,42 @@
       function renderOverviewCharts(agg) {
         const hasRows = agg.rowCount > 0;
 
-        // 9. Multi-periode trend
+        // 9. Multi-periode trend (Bulanan atau Harian per Tanggal)
         const trendCard = document.getElementById('trendChartCard');
-        const showTrend = agg.periods.length > 1;
+        const mode = state.trendGranularity;
+        const useDaily = mode === 'daily' || (mode === 'auto' && agg.periods.length <= 1 && agg.dailyPeriods.length > 1);
+        const trendSeries = useDaily ? agg.dailyPeriods : agg.periods;
+        const showTrend = trendSeries.length > 1;
         trendCard.classList.toggle('hidden', !showTrend);
+        document.getElementById('trendChartSubtitle').textContent = useDaily
+          ? 'Perbandingan volume pengiriman (CBM) dan jumlah Orderkey per tanggal'
+          : 'Perbandingan volume pengiriman (CBM) dan jumlah Orderkey per bulan';
         if (showTrend) {
           upsertChart('trend', 'chartTrend', 'emptyChartTrend', true, (t) => ({
             type: 'line',
             data: {
-              labels: agg.periods.map((p) => p.periodLabel),
+              labels: trendSeries.map((p) => p.periodLabel),
               datasets: [
                 {
                   label: 'Total CBM (m³)',
-                  data: agg.periods.map((p) => Number(p.cbm.toFixed(2))),
+                  data: trendSeries.map((p) => Number(p.cbm.toFixed(2))),
                   borderColor: t.teal,
                   backgroundColor: 'rgba(13, 148, 136, 0.12)',
                   fill: true,
                   tension: 0.28,
                   yAxisID: 'yCbm',
-                  pointRadius: 4,
+                  pointRadius: useDaily && trendSeries.length > 40 ? 2 : 4,
                   pointHoverRadius: 6
                 },
                 {
                   label: 'Total Orderkey',
-                  data: agg.periods.map((p) => p.orderkey),
+                  data: trendSeries.map((p) => p.orderkey),
                   borderColor: t.blue,
                   backgroundColor: t.blue,
                   fill: false,
                   tension: 0.28,
                   yAxisID: 'yOrder',
-                  pointRadius: 4,
+                  pointRadius: useDaily && trendSeries.length > 40 ? 2 : 4,
                   pointHoverRadius: 6
                 }
               ]
@@ -4004,7 +4401,7 @@
                 <td class="num">${fmtInt(r.externorderkey)}</td>
                 <td class="num" style="font-weight:600">${fmtDec(r.cbm)}</td>
                 <td class="num">${fmtDec(r.cbmPerOrderkey, 3)}</td>
-                <td title="${escapeHtml(r.dateLabel)}">${escapeHtml(r.periodLabel)}</td>
+                <td title="${escapeHtml(r.periodLabel)}">${escapeHtml(r.dateLabel)}</td>
                 <td>${escapeHtml(r.dcName)}</td>
                 <td>${coverBadge}</td>
                 <td>${flagBadge}</td>
@@ -4282,9 +4679,44 @@
           applyTheme(!document.documentElement.classList.contains('dark'));
         });
 
+        // Login & Logout Handlers
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameVal = document.getElementById('loginUserInput').value.trim() || 'Planner DC Jababeka';
+          const unitVal = document.getElementById('loginUnitInput').value.trim() || 'Distribution Planning';
+          state.currentUser = { name: nameVal, unit: unitVal };
+          state.isAuthenticated = true;
+          document.getElementById('sidebarUserLabel').textContent = nameVal;
+          document.getElementById('loginOverlay').classList.add('hidden-login');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          state.isAuthenticated = false;
+          closeMobileSidebar();
+          document.getElementById('loginOverlay').classList.remove('hidden-login');
+        });
+
+        // Trend Granularity Toggle (Otomatis / Per Bulan / Per Tanggal)
+        document.querySelectorAll('[data-trend-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-trend-mode]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.trendGranularity = btn.getAttribute('data-trend-mode');
+            renderOverviewCharts(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+
         // Global filters
         document.getElementById('filterPeriode').addEventListener('change', (e) => {
           state.filters.periode = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterDateFrom').addEventListener('change', (e) => {
+          state.filters.dateFrom = e.target.value;
+          applyFiltersAndRender();
+        });
+        document.getElementById('filterDateTo').addEventListener('change', (e) => {
+          state.filters.dateTo = e.target.value;
           applyFiltersAndRender();
         });
         document.getElementById('filterArea').addEventListener('change', (e) => {
@@ -4358,6 +4790,8 @@
           if (!btn) return;
           const k = btn.getAttribute('data-clear-filter');
           if (k === 'periode') { state.filters.periode = 'ALL'; document.getElementById('filterPeriode').value = 'ALL'; }
+          if (k === 'dateFrom') { state.filters.dateFrom = ''; document.getElementById('filterDateFrom').value = ''; }
+          if (k === 'dateTo') { state.filters.dateTo = ''; document.getElementById('filterDateTo').value = ''; }
           if (k === 'area') { state.filters.area = 'ALL'; document.getElementById('filterArea').value = 'ALL'; }
           if (k === 'cities') { state.filters.cities.clear(); renderCityMultiselectList(); }
           if (k === 'wilayah') { state.filters.wilayah = 'ALL'; document.getElementById('filterWilayah').value = 'ALL'; }
@@ -4371,6 +4805,8 @@
         document.getElementById('resetFilterBtn').addEventListener('click', () => {
           state.filters = {
             periode: 'ALL',
+            dateFrom: '',
+            dateTo: '',
             area: 'ALL',
             cities: new Set(),
             wilayah: 'ALL',
@@ -4380,6 +4816,8 @@
             search: ''
           };
           document.getElementById('filterPeriode').value = 'ALL';
+          document.getElementById('filterDateFrom').value = '';
+          document.getElementById('filterDateTo').value = '';
           document.getElementById('filterArea').value = 'ALL';
           document.getElementById('filterWilayah').value = 'ALL';
           document.getElementById('filterTipe').value = 'ALL';
