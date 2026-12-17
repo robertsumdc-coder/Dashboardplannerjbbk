@@ -1966,6 +1966,42 @@
             </div>
           </div>
 
+          <!-- Tabel Store per City (muncul otomatis saat filter City dipilih) -->
+          <div id="cityStoresCard" class="table-card hidden">
+            <div class="table-toolbar">
+              <div>
+                <h2 id="cityStoresTitle" class="card-title">Daftar Store / Tujuan</h2>
+                <div id="cityStoresSubtitle" class="card-subtitle">Akumulasi Total Orderkey dan Total CBM per store pada kota terpilih</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <input id="cityStoresSearch" class="filter-input" style="width:220px" type="search" placeholder="Cari store / Ship to..." autocomplete="off" />
+                <button id="exportCityStoresCsvBtn" class="btn btn-primary" type="button">Export CSV Store</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num" style="width:46px">#</th>
+                    <th class="sortable" data-city-store-sort="shipTo">Ship to <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-store-sort="shipToName">Nama Store / Tujuan <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-store-sort="city">City <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-store-sort="brand">Brand <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-store-sort="tipeTujuan">Tipe <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-city-store-sort="coverRoute">Cover Route <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-store-sort="rowCount">Jml Baris <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-store-sort="orderkey">Total Order <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-store-sort="cbm">Total CBM (m³) <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-store-sort="cbmPerOrder">CBM / Order <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-city-store-sort="share">% Kontribusi <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="cityStoresBody"></tbody>
+                <tfoot id="cityStoresFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
           <!-- Chart 9: Multi-Period Trend (Bulanan atau Harian) -->
           <div id="trendChartCard" class="chart-card full-span hidden">
             <div class="card-header">
@@ -2152,7 +2188,7 @@
             <div class="table-toolbar">
               <div>
                 <h2 class="card-title">Ringkasan Distribusi per City</h2>
-                <div class="card-subtitle">Jumlah tujuan unik, total Orderkey, total CBM, dan kontribusi (%) terhadap total terfilter</div>
+                <div class="card-subtitle">Jumlah tujuan unik, total Orderkey, total CBM, dan kontribusi (%) — klik baris kota untuk memfilter store</div>
               </div>
               <div class="table-toolbar-actions">
                 <input id="cityTableSearch" class="filter-input" style="width:210px" type="search" placeholder="Cari City / Wilayah..." />
@@ -2173,6 +2209,41 @@
                 </thead>
                 <tbody id="citySummaryBody"></tbody>
                 <tfoot id="citySummaryFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div id="wilayahStoresCard" class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 id="wilayahStoresTitle" class="card-title">Daftar Store / Tujuan</h2>
+                <div id="wilayahStoresSubtitle" class="card-subtitle">Total Orderkey dan Total CBM per store/tujuan pada filter aktif (klik baris untuk detail)</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <input id="wilayahStoresSearch" class="filter-input" style="width:220px" type="search" placeholder="Cari store / Ship to..." autocomplete="off" />
+                <button id="exportWilayahStoresCsvBtn" class="btn" type="button">Export CSV Store</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num" style="width:46px">#</th>
+                    <th class="sortable" data-wilayah-store-sort="shipTo">Ship to <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-wilayah-store-sort="shipToName">Nama Store / Tujuan <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-wilayah-store-sort="city">City <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-wilayah-store-sort="brand">Brand <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-wilayah-store-sort="tipeTujuan">Tipe <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-wilayah-store-sort="coverRoute">Cover Route <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-wilayah-store-sort="rowCount">Jml Baris <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-wilayah-store-sort="orderkey">Total Order <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-wilayah-store-sort="cbm">Total CBM (m³) <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-wilayah-store-sort="cbmPerOrder">CBM / Order <span class="sort-indicator"></span></th>
+                    <th class="num sortable" data-wilayah-store-sort="share">% Kontribusi <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="wilayahStoresBody"></tbody>
+                <tfoot id="wilayahStoresFoot"></tfoot>
               </table>
             </div>
           </div>
@@ -2642,6 +2713,16 @@
           pageSize: 25
         },
         cityTable: {
+          sortKey: 'cbm',
+          sortDir: 'desc',
+          search: ''
+        },
+        cityStoresTable: {
+          sortKey: 'cbm',
+          sortDir: 'desc',
+          search: ''
+        },
+        wilayahStoresTable: {
           sortKey: 'cbm',
           sortDir: 'desc',
           search: ''
@@ -3406,6 +3487,7 @@
         const destinations = Array.from(destMap.values()).sort((a, b) => b.cbm - a.cbm);
         destinations.forEach((d, idx) => {
           d.rank = idx + 1;
+          d.cbmPerOrder = d.orderkey > 0 ? d.cbm / d.orderkey : 0;
           d.share = totalCbm > 0 ? (d.cbm / totalCbm) * 100 : 0;
         });
 
@@ -3976,6 +4058,7 @@
 
         if (state.activePage === 'overview') {
           renderOverviewKPIs(agg);
+          renderOverviewCityStores(agg);
           renderOverviewCharts(agg);
         } else if (state.activePage === 'wilayah') {
           renderWilayahPage(agg);
@@ -4107,6 +4190,147 @@
         }));
 
         renderCitySummaryTable(agg);
+        renderWilayahStoresTable(agg);
+      }
+
+      function getSelectedCitiesLabel() {
+        const selected = Array.from(state.filters.cities);
+        if (selected.length === 0) return '';
+        if (selected.length <= 3) return selected.join(', ');
+        return `${selected.slice(0, 3).join(', ')} +${selected.length - 3} kota lainnya`;
+      }
+
+      function renderStoreBreakdownTable({ agg, cardId, titleId, subtitleId, tbodyId, tfootId, sortSelector, tableState, onlyWhenCitySelected }) {
+        const card = cardId ? document.getElementById(cardId) : null;
+        const selectedCities = Array.from(state.filters.cities);
+        if (onlyWhenCitySelected && selectedCities.length === 0) {
+          if (card) card.classList.add('hidden');
+          return [];
+        }
+        if (card) card.classList.remove('hidden');
+
+        const cityLabel = getSelectedCitiesLabel();
+        const titleEl = document.getElementById(titleId);
+        const subEl = document.getElementById(subtitleId);
+        if (titleEl) {
+          titleEl.textContent = cityLabel
+            ? `Daftar Store / Tujuan — ${cityLabel}`
+            : 'Daftar Store / Tujuan (Semua City Terfilter)';
+        }
+
+        const q = (tableState.search || '').trim().toUpperCase();
+        const sortKey = tableState.sortKey;
+        const dir = tableState.sortDir === 'asc' ? 1 : -1;
+
+        const list = agg.destinations.filter((d) =>
+          !q ||
+          d.shipTo.includes(q) ||
+          d.shipToName.toUpperCase().includes(q) ||
+          d.city.toUpperCase().includes(q) ||
+          d.brand.toUpperCase().includes(q)
+        );
+
+        list.sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+          return String(av ?? '').localeCompare(String(bv ?? ''), 'id') * dir;
+        });
+
+        updateSortIndicators(sortSelector, sortKey, tableState.sortDir);
+
+        let sumRows = 0, sumOrder = 0, sumCbm = 0, sumShare = 0;
+        for (let i = 0; i < list.length; i++) {
+          sumRows += list[i].rowCount;
+          sumOrder += list[i].orderkey;
+          sumCbm += list[i].cbm;
+          sumShare += list[i].share;
+        }
+
+        if (subEl) {
+          subEl.textContent = `${fmtInt(list.length)} store/tujuan · Total Order: ${fmtInt(sumOrder)} · Total CBM: ${fmtDec(sumCbm)} m³ (klik baris untuk detail)`;
+        }
+
+        const tbody = document.getElementById(tbodyId);
+        const tfoot = document.getElementById(tfootId);
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:28px;color:var(--text-muted)">Tidak ada store/tujuan yang cocok dengan filter atau pencarian.</td></tr>';
+          tfoot.innerHTML = '';
+          return [];
+        }
+
+        const maxShare = Math.max(...list.map((d) => d.share), 1);
+
+        tbody.innerHTML = list.map((d, idx) => {
+          const barW = Math.min(100, (d.share / maxShare) * 100);
+          const coverBadge = d.coverRoute === CONFIG.COVER_LABELS.SIDOARJO
+            ? `<span class="badge badge-sidoarjo">${escapeHtml(d.coverRoute)}</span>`
+            : `<span class="badge badge-direct">${escapeHtml(d.coverRoute)}</span>`;
+          return `
+            <tr class="clickable-row" data-open-shipto="${escapeHtml(d.shipTo)}">
+              <td class="num" style="color:var(--text-muted)">${fmtInt(idx + 1)}</td>
+              <td style="font-weight:600" class="tabular-nums">${escapeHtml(d.shipTo)}</td>
+              <td class="wrap-cell" style="font-weight:500">${escapeHtml(d.shipToName)}</td>
+              <td>${escapeHtml(d.city)}</td>
+              <td>${escapeHtml(d.brand)}</td>
+              <td>${escapeHtml(d.tipeTujuan)}</td>
+              <td>${coverBadge}</td>
+              <td class="num">${fmtInt(d.rowCount)}</td>
+              <td class="num" style="font-weight:600">${fmtInt(d.orderkey)}</td>
+              <td class="num teal-text">${fmtDec(d.cbm)}</td>
+              <td class="num">${fmtDec(d.cbmPerOrder, 3)}</td>
+              <td class="num">
+                <div class="inline-bar-wrap">
+                  <span>${fmtPct(d.share)}</span>
+                  <div class="inline-bar-track"><div class="inline-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const avgCbmOrder = sumOrder > 0 ? sumCbm / sumOrder : 0;
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="7">Total (${fmtInt(list.length)} Store / Tujuan)</td>
+            <td class="num">${fmtInt(sumRows)}</td>
+            <td class="num">${fmtInt(sumOrder)}</td>
+            <td class="num">${fmtDec(sumCbm)}</td>
+            <td class="num">${fmtDec(avgCbmOrder, 3)}</td>
+            <td class="num">${fmtPct(sumShare)}</td>
+          </tr>
+        `;
+
+        return list;
+      }
+
+      function renderOverviewCityStores(agg) {
+        state.currentCityStoresList = renderStoreBreakdownTable({
+          agg,
+          cardId: 'cityStoresCard',
+          titleId: 'cityStoresTitle',
+          subtitleId: 'cityStoresSubtitle',
+          tbodyId: 'cityStoresBody',
+          tfootId: 'cityStoresFoot',
+          sortSelector: '[data-city-store-sort]',
+          tableState: state.cityStoresTable,
+          onlyWhenCitySelected: true
+        });
+      }
+
+      function renderWilayahStoresTable(agg) {
+        state.currentWilayahStoresList = renderStoreBreakdownTable({
+          agg,
+          cardId: 'wilayahStoresCard',
+          titleId: 'wilayahStoresTitle',
+          subtitleId: 'wilayahStoresSubtitle',
+          tbodyId: 'wilayahStoresBody',
+          tfootId: 'wilayahStoresFoot',
+          sortSelector: '[data-wilayah-store-sort]',
+          tableState: state.wilayahStoresTable,
+          onlyWhenCitySelected: false
+        });
       }
 
       function renderCitySummaryTable(agg) {
@@ -4141,9 +4365,10 @@
           sumCbm += c.cbm;
           sumShare += c.share;
           const barW = Math.min(100, (c.share / maxShare) * 100);
+          const isSelected = state.filters.cities.has(c.city);
           return `
-            <tr>
-              <td style="font-weight:600">${escapeHtml(c.city)}</td>
+            <tr class="clickable-row" data-select-city="${escapeHtml(c.city)}" title="Klik untuk melihat daftar store di ${escapeHtml(c.city)}">
+              <td style="font-weight:600">${escapeHtml(c.city)} ${isSelected ? '<span class="badge badge-sidoarjo" style="margin-left:6px">Dipilih</span>' : ''}</td>
               <td>${escapeHtml(c.wilayah)}</td>
               <td class="num">${fmtInt(c.destCount)}</td>
               <td class="num">${fmtInt(c.orderkey)}</td>
@@ -4486,7 +4711,12 @@
         document.querySelectorAll(selector).forEach((th) => {
           const span = th.querySelector('.sort-indicator');
           if (!span) return;
-          const attr = th.getAttribute('data-detail-sort') || th.getAttribute('data-city-sort') || th.getAttribute('data-sdj-sort');
+          const attr =
+            th.getAttribute('data-detail-sort') ||
+            th.getAttribute('data-city-sort') ||
+            th.getAttribute('data-sdj-sort') ||
+            th.getAttribute('data-city-store-sort') ||
+            th.getAttribute('data-wilayah-store-sort');
           span.textContent = attr === activeKey ? (activeDir === 'asc' ? '▲' : '▼') : '';
         });
       }
@@ -4780,6 +5010,8 @@
         });
         document.getElementById('cityClearBtn').addEventListener('click', () => {
           state.filters.cities.clear();
+          state.cityStoresTable.search = '';
+          document.getElementById('cityStoresSearch').value = '';
           renderCityMultiselectList();
           applyFiltersAndRender();
         });
@@ -4793,7 +5025,7 @@
           if (k === 'dateFrom') { state.filters.dateFrom = ''; document.getElementById('filterDateFrom').value = ''; }
           if (k === 'dateTo') { state.filters.dateTo = ''; document.getElementById('filterDateTo').value = ''; }
           if (k === 'area') { state.filters.area = 'ALL'; document.getElementById('filterArea').value = 'ALL'; }
-          if (k === 'cities') { state.filters.cities.clear(); renderCityMultiselectList(); }
+          if (k === 'cities') { state.filters.cities.clear(); state.cityStoresTable.search = ''; document.getElementById('cityStoresSearch').value = ''; renderCityMultiselectList(); }
           if (k === 'wilayah') { state.filters.wilayah = 'ALL'; document.getElementById('filterWilayah').value = 'ALL'; }
           if (k === 'tipeTujuan') { state.filters.tipeTujuan = 'ALL'; document.getElementById('filterTipe').value = 'ALL'; }
           if (k === 'brand') { state.filters.brand = 'ALL'; document.getElementById('filterBrand').value = 'ALL'; }
@@ -4815,6 +5047,8 @@
             coverRoute: 'ALL',
             search: ''
           };
+          state.cityStoresTable.search = '';
+          state.wilayahStoresTable.search = '';
           document.getElementById('filterPeriode').value = 'ALL';
           document.getElementById('filterDateFrom').value = '';
           document.getElementById('filterDateTo').value = '';
@@ -4825,6 +5059,8 @@
           document.getElementById('filterCover').value = 'ALL';
           document.getElementById('filterSearch').value = '';
           document.getElementById('citySearchInput').value = '';
+          document.getElementById('cityStoresSearch').value = '';
+          document.getElementById('wilayahStoresSearch').value = '';
           renderCityMultiselectList();
           applyFiltersAndRender();
         });
@@ -4878,6 +5114,42 @@
           renderCitySummaryTable(state.currentAgg || computeAggregations(state.filteredRows));
         });
 
+        // Sorting & Search: City Store Breakdown Table (Overview)
+        document.querySelectorAll('[data-city-store-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-city-store-sort');
+            if (state.cityStoresTable.sortKey === key) {
+              state.cityStoresTable.sortDir = state.cityStoresTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.cityStoresTable.sortKey = key;
+              state.cityStoresTable.sortDir = 'desc';
+            }
+            renderOverviewCityStores(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+        document.getElementById('cityStoresSearch').addEventListener('input', (e) => {
+          state.cityStoresTable.search = e.target.value;
+          renderOverviewCityStores(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+
+        // Sorting & Search: Store Breakdown Table (Analisis Wilayah)
+        document.querySelectorAll('[data-wilayah-store-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-wilayah-store-sort');
+            if (state.wilayahStoresTable.sortKey === key) {
+              state.wilayahStoresTable.sortDir = state.wilayahStoresTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.wilayahStoresTable.sortKey = key;
+              state.wilayahStoresTable.sortDir = 'desc';
+            }
+            renderWilayahStoresTable(state.currentAgg || computeAggregations(state.filteredRows));
+          });
+        });
+        document.getElementById('wilayahStoresSearch').addEventListener('input', (e) => {
+          state.wilayahStoresTable.search = e.target.value;
+          renderWilayahStoresTable(state.currentAgg || computeAggregations(state.filteredRows));
+        });
+
         // Sorting: Cover Sidoarjo Table
         document.querySelectorAll('[data-sdj-sort]').forEach((th) => {
           th.addEventListener('click', () => {
@@ -4918,7 +5190,7 @@
           renderQualityPage(state.currentAgg || computeAggregations(state.filteredRows));
         });
 
-        // Row click -> Slide-over Detail Drawer (Event Delegation)
+        // Row click -> Slide-over Detail Drawer / City Select (Event Delegation)
         document.addEventListener('click', (e) => {
           const rowEl = e.target.closest('tr[data-row-id]');
           if (rowEl) {
@@ -4930,6 +5202,21 @@
           const shipEl = e.target.closest('tr[data-open-shipto]');
           if (shipEl) {
             openDetailDrawer({ shipTo: shipEl.getAttribute('data-open-shipto') });
+            return;
+          }
+          const cityRowEl = e.target.closest('tr[data-select-city]');
+          if (cityRowEl) {
+            const cityVal = cityRowEl.getAttribute('data-select-city');
+            if (cityVal && cityVal !== '(KOSONG)') {
+              if (state.filters.cities.size === 1 && state.filters.cities.has(cityVal)) {
+                state.filters.cities.clear();
+              } else {
+                state.filters.cities.clear();
+                state.filters.cities.add(cityVal);
+              }
+              renderCityMultiselectList();
+              applyFiltersAndRender();
+            }
           }
         });
 
@@ -4948,6 +5235,20 @@
             ['City', 'Wilayah', 'Jumlah Tujuan', 'Total Orderkey', 'Total CBM', '% Kontribusi'],
             agg.cities.map((c) => [c.city, c.wilayah, c.destCount, c.orderkey, c.cbm, Number(c.share.toFixed(2))])
           );
+        });
+        const exportStoresCsv = (list, filename) => {
+          downloadCsv(
+            filename,
+            ['Ship to', 'Nama Store / Tujuan', 'City', 'Wilayah', 'Brand', 'Tipe Tujuan', 'Cover Route', 'Jumlah Baris', 'Total Orderkey', 'Total CBM', 'CBM per Order', '% Kontribusi'],
+            (list || []).map((d) => [d.shipTo, d.shipToName, d.city, d.wilayah, d.brand, d.tipeTujuan, d.coverRoute, d.rowCount, d.orderkey, d.cbm, Number(d.cbmPerOrder.toFixed(4)), Number(d.share.toFixed(2))])
+          );
+        };
+        document.getElementById('exportCityStoresCsvBtn').addEventListener('click', () => {
+          const suffix = Array.from(state.filters.cities).join('-').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'city';
+          exportStoresCsv(state.currentCityStoresList, `daftar-store-${suffix}-ndc-ahi-jababeka.csv`);
+        });
+        document.getElementById('exportWilayahStoresCsvBtn').addEventListener('click', () => {
+          exportStoresCsv(state.currentWilayahStoresList, 'daftar-store-wilayah-ndc-ahi-jababeka.csv');
         });
         document.getElementById('exportSidoarjoCsvBtn').addEventListener('click', () => {
           const list = state.currentSidoarjoList || [];
