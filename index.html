@@ -2708,22 +2708,11 @@
 
             <div class="filter-footer">
               <div id="slaFilterSummary" class="active-chips">
-                <span class="filter-summary-text">Menunggu data SLA &amp; OTIF dari link terpisah...</span>
+                <span class="filter-summary-text">Menunggu data dari sheet SLA&amp;OTIF...</span>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button id="slaToggleSourceBtn" class="btn" type="button">Ganti Link Sheet</button>
                 <button id="slaResetFilterBtn" class="btn" type="button">Reset Filter</button>
               </div>
-            </div>
-
-            <div id="slaSourcePanel" class="sla-source-panel">
-              <div class="filter-label">Link Sumber Google Sheets SLA &amp; OTIF (Terpisah dari Sheet1)</div>
-              <div class="sla-source-row">
-                <input id="slaSourceUrlInput" class="filter-input" type="url" placeholder="Tempel URL Google Sheets (tab/file terpisah) atau link CSV publik..." autocomplete="off" />
-                <button id="slaApplySourceBtn" class="btn btn-primary" type="button">Terapkan Link</button>
-                <button id="slaResetSourceBtn" class="btn" type="button">Gunakan Default</button>
-              </div>
-              <div id="slaSourceMeta" class="sla-source-meta">Sumber aktif: tab "SLA &amp; OTIF" (fetch terpisah dari Sheet1).</div>
             </div>
           </section>
 
@@ -2902,7 +2891,7 @@
             <div class="table-toolbar">
               <div>
                 <h2 class="card-title">Detail SLA &amp; OTIF Per Tanggal</h2>
-                <div id="slaDailyTableSubtitle" class="card-subtitle">Daftar harian lengkap Januari s/d Desember dari link terpisah Google Sheets</div>
+                <div id="slaDailyTableSubtitle" class="card-subtitle">Daftar harian lengkap Januari s/d Desember dari sheet SLA&amp;OTIF Google Sheets</div>
               </div>
               <div class="table-toolbar-actions">
                 <button id="exportSlaDailyCsvBtn" class="btn" type="button">Export CSV Harian</button>
@@ -3335,7 +3324,8 @@
           return `https://docs.google.com/spreadsheets/d/${this.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(this.SHEET_NAME)}`;
         },
         SLA_SHEET_ID: '1BtUKJIF_W77GKxDrlrlZC-KkgAA-cl61ngs1g944QTo',
-        SLA_SHEET_NAME: 'SLA & OTIF',
+        SLA_SHEET_NAME: 'SLA&OTIF',
+        SLA_GID: '1597632198',
         get SLA_CSV_URL() {
           return `https://docs.google.com/spreadsheets/d/${this.SLA_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(this.SLA_SHEET_NAME)}`;
         },
@@ -3552,7 +3542,6 @@
           rows: [],
           filteredRows: [],
           monthlySummary: [],
-          customUrl: '',
           isLoading: true,
           isRefreshing: false,
           hasLoaded: false,
@@ -5776,25 +5765,6 @@
         dec: 12, december: 12, des: 12, desember: 12
       };
 
-      function resolveSlaCsvUrl(rawInput) {
-        const s = String(rawInput || '').trim();
-        if (!s) return CONFIG.SLA_CSV_URL;
-        if (/output=csv|tqx=out:csv/i.test(s)) return s;
-        const idMatch = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-        if (idMatch) {
-          const sheetId = idMatch[1];
-          const gidMatch = s.match(/[?#&]gid=(\d+)/);
-          if (gidMatch) {
-            return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gidMatch[1]}`;
-          }
-          return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.SLA_SHEET_NAME)}`;
-        }
-        if (/^[a-zA-Z0-9_-]{25,}$/.test(s)) {
-          return `https://docs.google.com/spreadsheets/d/${s}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.SLA_SHEET_NAME)}`;
-        }
-        return s;
-      }
-
       function parseSlaDate(val) {
         const raw = String(val ?? '').trim();
         if (!raw) return null;
@@ -5949,16 +5919,7 @@
         const errBanner = document.getElementById('slaErrorBanner');
         if (errBanner) errBanner.classList.remove('visible');
 
-        const baseUrl = resolveSlaCsvUrl(state.sla.customUrl);
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        const url = `${baseUrl}${sep}_ts=${Date.now()}`;
-
-        const metaEl = document.getElementById('slaSourceMeta');
-        if (metaEl) {
-          metaEl.textContent = state.sla.customUrl
-            ? `Sumber aktif (kustom): ${state.sla.customUrl}`
-            : `Sumber aktif (default): tab "${CONFIG.SLA_SHEET_NAME}" · ${CONFIG.SLA_SHEET_ID}`;
-        }
+        const url = `${CONFIG.SLA_CSV_URL}&_ts=${Date.now()}`;
 
         try {
           const res = await fetch(url, { cache: 'no-store' });
@@ -7685,27 +7646,6 @@
           document.getElementById('slaFilterStatus').value = 'ALL';
           document.getElementById('slaFilterSearch').value = '';
           renderSlaPage();
-        });
-        document.getElementById('slaToggleSourceBtn').addEventListener('click', () => {
-          const panel = document.getElementById('slaSourcePanel');
-          panel.classList.toggle('open');
-          if (panel.classList.contains('open')) {
-            document.getElementById('slaSourceUrlInput').value = state.sla.customUrl || '';
-          }
-        });
-        document.getElementById('slaApplySourceBtn').addEventListener('click', () => {
-          const val = document.getElementById('slaSourceUrlInput').value.trim();
-          state.sla.customUrl = val;
-          state.sla.hasLoaded = false;
-          state.sla.isLoading = true;
-          fetchSlaData(true);
-        });
-        document.getElementById('slaResetSourceBtn').addEventListener('click', () => {
-          state.sla.customUrl = '';
-          document.getElementById('slaSourceUrlInput').value = '';
-          state.sla.hasLoaded = false;
-          state.sla.isLoading = true;
-          fetchSlaData(true);
         });
         document.querySelectorAll('#slaChartGranularityTabs .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
