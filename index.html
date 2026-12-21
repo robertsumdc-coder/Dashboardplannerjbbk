@@ -1654,6 +1654,40 @@
       }
     }
 
+    .outbond-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .outbond-filter-grid .field-search {
+      grid-column: span 2;
+    }
+
+    .kpi-card.kpi-highlight-top {
+      border-color: var(--accent-teal);
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--accent-teal-soft) 100%);
+    }
+
+    @media (max-width: 1200px) {
+      .outbond-filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .outbond-filter-grid .field-search {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .outbond-filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .outbond-filter-grid .field-search {
+        grid-column: span 1;
+      }
+    }
+
     /* =========================================================================
        PRINT STYLES
        ========================================================================= */
@@ -1790,7 +1824,7 @@
         <div class="nav-section-label">Menu Utama</div>
         <button class="nav-item active" data-page="overview" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-          <span>Overview</span>
+          <span>Demand Order In KLL</span>
         </button>
         <button class="nav-item" data-page="wilayah" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -1799,6 +1833,10 @@
         <button class="nav-item" data-page="sidoarjo" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
           <span>Cover Sidoarjo</span>
+        </button>
+        <button class="nav-item" data-page="outbond" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="7.5 4.21 12 6.81 16.5 4.21"/><polyline points="7.5 19.79 7.5 14.6 3 12"/><polyline points="21 12 16.5 14.6 16.5 19.79"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" x2="12" y1="22.08" y2="12"/></svg>
+          <span>Delivery Outbond KLL</span>
         </button>
         <button class="nav-item" data-page="sla" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -2897,6 +2935,373 @@
             </div>
           </div>
         </section>
+
+        <!-- ===============================================================
+             PAGE 7: DELIVERY OUTBOND KLL (SHEET: "Order pengiriman", HEADER BARIS 2)
+             =============================================================== -->
+        <section id="page-outbond" class="page-view fade-in">
+          <!-- Error Banner -->
+          <div id="outbondErrorBanner" class="error-banner" role="alert">
+            <div class="error-banner-text">
+              <div class="error-banner-title">Pastikan tab Google Sheet 'Order pengiriman' di-share 'Anyone with the link - Viewer'</div>
+              <div id="outbondErrorDetail" class="error-banner-sub">Gagal mengambil data Delivery Outbond KLL dari Google Sheets.</div>
+            </div>
+            <button id="outbondRetryBtn" class="btn" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter & Source Link Card -->
+          <section class="filter-card" aria-label="Filter Delivery Outbond KLL">
+            <div class="outbond-filter-grid">
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterPeriode">Periode (Bulan)</label>
+                <select id="outbondFilterPeriode" class="filter-select">
+                  <option value="ALL">Semua Bulan</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterDateFrom">Dari Tanggal</label>
+                <input id="outbondFilterDateFrom" class="filter-input tabular-nums" type="date" />
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterDateTo">Sampai Tanggal</label>
+                <input id="outbondFilterDateTo" class="filter-input tabular-nums" type="date" />
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterArea">Area</label>
+                <select id="outbondFilterArea" class="filter-select">
+                  <option value="ALL">Semua Area</option>
+                  <option value="DK">DK (Dalam Kota)</option>
+                  <option value="LK">LK (Luar Kota)</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterTypeOrder">Type Order</label>
+                <select id="outbondFilterTypeOrder" class="filter-select">
+                  <option value="ALL">Semua Type Order</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterWilayah">Wilayah</label>
+                <select id="outbondFilterWilayah" class="filter-select">
+                  <option value="ALL">Semua Wilayah</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterTipe">Tipe Tujuan</label>
+                <select id="outbondFilterTipe" class="filter-select">
+                  <option value="ALL">Semua Tipe</option>
+                  <option value="Store">Store (ST)</option>
+                  <option value="Warehouse">Warehouse (WH)</option>
+                  <option value="Lainnya">Lainnya / HO</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterCover">Cover Route</label>
+                <select id="outbondFilterCover" class="filter-select">
+                  <option value="ALL">Semua Route</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="outbondFilterOwner">Owner</label>
+                <select id="outbondFilterOwner" class="filter-select">
+                  <option value="ALL">Semua Owner</option>
+                </select>
+              </div>
+
+              <div class="filter-field field-search">
+                <label class="filter-label" for="outbondFilterSearch">Cari Ship to / Nama Store / City</label>
+                <input id="outbondFilterSearch" class="filter-input" type="search" placeholder="Contoh: A445, ARTHA GADING, BANDUNG, SIDOARJO..." autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="filter-footer">
+              <div id="outbondFilterSummary" class="active-chips">
+                <span class="filter-summary-text">Menunggu data dari sheet Order pengiriman...</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button id="outbondToggleSourceBtn" class="btn" type="button">Ganti Link Sheet</button>
+                <button id="outbondResetFilterBtn" class="btn" type="button">Reset Filter</button>
+              </div>
+            </div>
+
+            <div id="outbondSourcePanel" class="sla-source-panel">
+              <div class="filter-label">Link Sumber Google Sheets Delivery Outbond KLL (Tab: Order pengiriman)</div>
+              <div class="sla-source-row">
+                <input id="outbondSourceUrlInput" class="filter-input" type="url" placeholder="Tempel URL Google Sheets (tab/file terpisah) atau link CSV publik..." autocomplete="off" />
+                <button id="outbondApplySourceBtn" class="btn btn-primary" type="button">Terapkan Link</button>
+                <button id="outbondResetSourceBtn" class="btn" type="button">Gunakan Default</button>
+              </div>
+              <div id="outbondSourceMeta" class="sla-source-meta">Sumber aktif: tab "Order pengiriman" (gid: 385828186, header otomatis baris ke-2 / baris header).</div>
+            </div>
+          </section>
+
+          <!-- Loading Skeleton -->
+          <div id="outbondLoadingState" class="loading-overlay" aria-label="Memuat data Delivery Outbond KLL">
+            <div class="sla-kpi-grid">
+              <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+              <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+              <div class="kpi-card"><div class="skeleton-block" style="height:16px;width:55%"></div><div class="skeleton-block" style="height:28px;width:45%"></div><div class="skeleton-block" style="height:14px;width:75%"></div></div>
+            </div>
+            <div class="chart-card"><div class="skeleton-block" style="height:280px;width:100%"></div></div>
+          </div>
+
+          <!-- 6 KPI Cards -->
+          <div class="sla-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Delivery Order</span>
+                <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M9 14h6"/><path d="M9 10h6"/><path d="M9 18h4"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiOrder" class="kpi-value tabular-nums">-</div>
+              <div id="outbondKpiOrderSub" class="kpi-sub">Total baris pengiriman terfilter</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total CBM Outbond</span>
+                <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiCbm" class="kpi-value tabular-nums">-</div>
+              <div id="outbondKpiCbmSub" class="kpi-sub">Rata-rata CBM per order</div>
+            </div>
+
+            <div class="kpi-card kpi-highlight-top">
+              <div class="kpi-top">
+                <span class="kpi-label">Store Delivery Terbanyak</span>
+                <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiTopStore" class="kpi-value" style="font-size:16.5px;line-height:1.3">-</div>
+              <div id="outbondKpiTopStoreSub" class="kpi-sub">Memuat peringkat store teratas...</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Tujuan Aktif (Ship to Unik)</span>
+                <span class="kpi-icon-box kpi-icon-blue" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiDest" class="kpi-value tabular-nums">-</div>
+              <div id="outbondKpiDestSub" class="kpi-sub">Store / Warehouse / Lainnya</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Distribusi DK vs LK</span>
+                <span class="kpi-icon-box kpi-icon-orange" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiDkLk" class="kpi-value tabular-nums" style="font-size:20px">-</div>
+              <div id="outbondKpiDkLkSub" class="kpi-sub">Porsi order &amp; CBM Dalam/Luar Kota</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Cover DC Sidoarjo</span>
+                <span class="kpi-icon-box kpi-icon-red" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </span>
+              </div>
+              <div id="outbondKpiSdj" class="kpi-value tabular-nums">-</div>
+              <div id="outbondKpiSdjSub" class="kpi-sub">Persentase CBM &amp; Order cover</div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Trend Delivery Outbond -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2 class="card-title">Trend Delivery Outbond KLL (Order &amp; CBM)</h2>
+                <div id="outbondTrendSubtitle" class="card-subtitle">Perbandingan total order dan volume CBM per periode</div>
+              </div>
+              <div class="segmented-tabs" id="outbondTrendGranTabs">
+                <button class="seg-btn active" data-outbond-gran="auto" type="button">Otomatis</button>
+                <button class="seg-btn" data-outbond-gran="monthly" type="button">Per Bulan</button>
+                <button class="seg-btn" data-outbond-gran="daily" type="button">Per Tanggal</button>
+              </div>
+            </div>
+            <div class="chart-box tall">
+              <canvas id="chartOutbondTrend"></canvas>
+              <div id="emptyChartOutbondTrend" class="chart-empty">Tidak ada data trend pada filter ini</div>
+            </div>
+          </div>
+
+          <!-- Chart 2 & 3: Top 15 Store Delivery Terbanyak & Type Order -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h2 class="card-title">Top 15 Store dengan Delivery Terbanyak</h2>
+                  <div id="outbondTopStoreSubtitle" class="card-subtitle">Peringkat store berdasarkan total delivery order</div>
+                </div>
+                <div class="sla-chart-controls">
+                  <div class="segmented-tabs" id="outbondTopMetricTabs">
+                    <button class="seg-btn active" data-outbond-metric="order" type="button">By Order</button>
+                    <button class="seg-btn" data-outbond-metric="cbm" type="button">By CBM</button>
+                  </div>
+                  <div class="segmented-tabs" id="outbondTopScopeTabs">
+                    <button class="seg-btn active" data-outbond-scope="Store" type="button">Store (ST)</button>
+                    <button class="seg-btn" data-outbond-scope="ALL" type="button">Semua</button>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartOutbondTopStores"></canvas>
+                <div id="emptyChartOutbondTopStores" class="chart-empty">Tidak ada data store pada filter ini</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h2 class="card-title">Total Order per Type Order (Top 10)</h2>
+                  <div class="card-subtitle">Komposisi tipe pengiriman (GRW, Customer, Flow Thru, dll.)</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartOutbondTypeOrder"></canvas>
+                <div id="emptyChartOutbondTypeOrder" class="chart-empty">Tidak ada data Type Order pada filter ini</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 4 & 5: Top 15 Wilayah & Area DK/LK -->
+          <div class="chart-grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h2 class="card-title">Top 15 Wilayah (Order &amp; CBM)</h2>
+                  <div class="card-subtitle">Mengikuti kolom WILAYAH di sheet Order pengiriman</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartOutbondWilayah"></canvas>
+                <div id="emptyChartOutbondWilayah" class="chart-empty">Tidak ada data wilayah pada filter ini</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h2 class="card-title">Komposisi Area (DK vs LK)</h2>
+                  <div class="card-subtitle">Porsi total order pengiriman Dalam Kota vs Luar Kota</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartOutbondArea"></canvas>
+                <div id="emptyChartOutbondArea" class="chart-empty">Tidak ada data area pada filter ini</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranking Table: Store dengan Delivery Terbanyak -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Peringkat Store / Tujuan dengan Delivery Terbanyak</h2>
+                <div id="outbondStoresSubtitle" class="card-subtitle">Klik baris untuk melihat rincian Type Order &amp; tren bulanan store tersebut</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <div class="segmented-tabs" id="outbondRankScopeTabs">
+                  <button class="seg-btn active" data-outbond-rank-scope="Store" type="button">Store (ST)</button>
+                  <button class="seg-btn" data-outbond-rank-scope="ALL" type="button">Semua Tujuan</button>
+                  <button class="seg-btn" data-outbond-rank-scope="Warehouse" type="button">Warehouse (WH)</button>
+                </div>
+                <input id="outbondStoresSearch" class="filter-input" type="search" placeholder="Cari store/city..." style="width:170px;height:34px" />
+                <button id="exportOutbondStoresCsvBtn" class="btn" type="button">Export Peringkat CSV</button>
+              </div>
+            </div>
+
+            <div class="table-scroll" style="max-height:500px">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th class="sortable" data-outbond-store-sort="shipTo">Ship to</th>
+                    <th class="sortable" data-outbond-store-sort="shipToName">Nama Store / Tujuan</th>
+                    <th class="sortable" data-outbond-store-sort="city">City</th>
+                    <th class="sortable" data-outbond-store-sort="wilayah">Wilayah</th>
+                    <th>Tipe</th>
+                    <th>Cover Route</th>
+                    <th class="num sortable" data-outbond-store-sort="deliveryDays">Hari Kirim</th>
+                    <th class="num sortable" data-outbond-store-sort="rowCount">Jml Baris</th>
+                    <th class="num sortable" data-outbond-store-sort="order">Total Order</th>
+                    <th class="num sortable" data-outbond-store-sort="cbm">Total CBM (m³)</th>
+                    <th class="num sortable" data-outbond-store-sort="cbmPerOrder">CBM / Order</th>
+                    <th class="num sortable" data-outbond-store-sort="orderShare">% Order</th>
+                  </tr>
+                </thead>
+                <tbody id="outbondStoresTableBody"></tbody>
+                <tfoot id="outbondStoresTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paginated Detail Transaction Table -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Detail Data Pengiriman (Order pengiriman)</h2>
+                <div class="card-subtitle">Menampilkan seluruh baris aktual terfilter dengan paginasi</div>
+              </div>
+              <div class="table-toolbar-actions">
+                <button id="exportOutbondDetailCsvBtn" class="btn" type="button">Export Detail CSV</button>
+              </div>
+            </div>
+
+            <div class="table-scroll" style="max-height:500px">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-outbond-detail-sort="periodTimestamp">Tanggal</th>
+                    <th class="sortable" data-outbond-detail-sort="shipTo">Ship to</th>
+                    <th class="sortable" data-outbond-detail-sort="shipToName">Ship to Name</th>
+                    <th class="sortable" data-outbond-detail-sort="city">City</th>
+                    <th class="sortable" data-outbond-detail-sort="wilayah">Wilayah</th>
+                    <th class="sortable" data-outbond-detail-sort="typeOrder">Type Order</th>
+                    <th class="sortable" data-outbond-detail-sort="area">Area</th>
+                    <th class="sortable" data-outbond-detail-sort="owner">Owner</th>
+                    <th class="sortable" data-outbond-detail-sort="coverRoute">Cover</th>
+                    <th class="num sortable" data-outbond-detail-sort="order">Total Order</th>
+                    <th class="num sortable" data-outbond-detail-sort="cbm">CBM (m³)</th>
+                  </tr>
+                </thead>
+                <tbody id="outbondDetailTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-pagination">
+              <div id="outbondDetailPageInfo" class="tabular-nums">Menampilkan 0 baris</div>
+              <div class="pagination-controls">
+                <label for="outbondDetailPageSize">Baris:</label>
+                <select id="outbondDetailPageSize" class="page-select">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <button id="outbondDetailPrevBtn" class="btn" type="button">Sebelumnya</button>
+                <span id="outbondDetailPageNum" class="tabular-nums">Hal 1 / 1</span>
+                <button id="outbondDetailNextBtn" class="btn" type="button">Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -2933,6 +3338,12 @@
         SLA_SHEET_NAME: 'SLA & OTIF',
         get SLA_CSV_URL() {
           return `https://docs.google.com/spreadsheets/d/${this.SLA_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(this.SLA_SHEET_NAME)}`;
+        },
+        OUTBOND_SHEET_ID: '1BtUKJIF_W77GKxDrlrlZC-KkgAA-cl61ngs1g944QTo',
+        OUTBOND_SHEET_NAME: 'Order pengiriman',
+        OUTBOND_GID: '385828186',
+        get OUTBOND_CSV_URL() {
+          return `https://docs.google.com/spreadsheets/d/${this.OUTBOND_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(this.OUTBOND_SHEET_NAME)}`;
         },
         REFRESH_INTERVAL_MS: 60000,
         TIMEZONE: 'Asia/Jakarta',
@@ -3159,6 +3570,45 @@
           sortKey: 'timestamp',
           sortDir: 'asc'
         },
+        outbond: {
+          rows: [],
+          filteredRows: [],
+          storesList: [],
+          storesMap: new Map(),
+          customUrl: '',
+          isLoading: true,
+          isRefreshing: false,
+          hasLoaded: false,
+          error: '',
+          lastUpdated: null,
+          trendGranularity: 'auto',
+          topMetric: 'order',
+          topScope: 'Store',
+          rankScope: 'Store',
+          filters: {
+            periode: 'ALL',
+            dateFrom: '',
+            dateTo: '',
+            area: 'ALL',
+            typeOrder: 'ALL',
+            wilayah: 'ALL',
+            tipeTujuan: 'ALL',
+            coverRoute: 'ALL',
+            owner: 'ALL',
+            search: ''
+          },
+          storesTable: {
+            sortKey: 'order',
+            sortDir: 'desc',
+            search: ''
+          },
+          detailTable: {
+            sortKey: 'periodTimestamp',
+            sortDir: 'desc',
+            page: 1,
+            pageSize: 25
+          }
+        },
         charts: {},
         refreshTimer: null
       };
@@ -3370,6 +3820,13 @@
         return 'AHI';
       }
 
+      function deriveCoverRoute(cover) {
+        const up = String(cover || '').trim().toUpperCase();
+        if (up === 'SIDOARJO') return CONFIG.COVER_LABELS.SIDOARJO;
+        if (up === 'TUTUP') return CONFIG.COVER_LABELS.TUTUP;
+        return CONFIG.COVER_LABELS.DIRECT;
+      }
+
       function resolveColumnIndices(headerRow) {
         const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
         const map = {};
@@ -3578,9 +4035,17 @@
       }
 
       function updateLastUpdatedLabel() {
-        const targetDate = state.activePage === 'sla' ? state.sla.lastUpdated : state.lastUpdated;
+        let targetDate = state.lastUpdated;
+        let prefix = 'Last updated';
+        if (state.activePage === 'sla') {
+          targetDate = state.sla.lastUpdated;
+          prefix = 'SLA updated';
+        } else if (state.activePage === 'outbond') {
+          targetDate = state.outbond.lastUpdated;
+          prefix = 'Outbond updated';
+        }
         if (!targetDate) {
-          document.getElementById('lastUpdatedLabel').textContent = 'Last updated: -';
+          document.getElementById('lastUpdatedLabel').textContent = `${prefix}: -`;
           return;
         }
         const formatted = new Intl.DateTimeFormat('id-ID', {
@@ -3590,7 +4055,6 @@
           second: '2-digit',
           hour12: false
         }).format(targetDate);
-        const prefix = state.activePage === 'sla' ? 'SLA updated' : 'Last updated';
         document.getElementById('lastUpdatedLabel').textContent = `${prefix}: ${formatted} WIB`;
       }
 
@@ -4475,13 +4939,15 @@
          ===================================================================== */
       function renderActivePage() {
         const isSla = state.activePage === 'sla';
+        const isOutbond = state.activePage === 'outbond';
+        const isStandalone = isSla || isOutbond;
         const globalFilter = document.getElementById('globalFilterCard');
         const globalError = document.getElementById('errorBanner');
         const globalLoading = document.getElementById('loadingSkeleton');
-        if (globalFilter) globalFilter.classList.toggle('hidden', isSla);
-        if (globalError && isSla) globalError.classList.remove('visible');
+        if (globalFilter) globalFilter.classList.toggle('hidden', isStandalone);
+        if (globalError && isStandalone) globalError.classList.remove('visible');
         if (globalLoading) {
-          globalLoading.classList.toggle('visible', !isSla && state.isLoading);
+          globalLoading.classList.toggle('visible', !isStandalone && state.isLoading);
         }
 
         document.querySelectorAll('.page-view').forEach((el) => el.classList.remove('active'));
@@ -4490,6 +4956,11 @@
 
         if (isSla) {
           renderSlaPage();
+          updateLastUpdatedLabel();
+          return;
+        }
+        if (isOutbond) {
+          renderOutbondPage();
           updateLastUpdatedLabel();
           return;
         }
@@ -5950,6 +6421,794 @@
       }
 
       /* =====================================================================
+         12C. DELIVERY OUTBOND KLL (SHEET: "Order pengiriman", HEADER BARIS 2)
+         ===================================================================== */
+      function resolveOutbondCsvUrl(rawInput) {
+        const s = String(rawInput || '').trim();
+        if (!s) return CONFIG.OUTBOND_CSV_URL;
+        if (/output=csv|tqx=out:csv/i.test(s)) return s;
+        const idMatch = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        if (idMatch) {
+          const sheetId = idMatch[1];
+          const gidMatch = s.match(/[?#&]gid=(\d+)/);
+          if (gidMatch) {
+            return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gidMatch[1]}`;
+          }
+          return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.OUTBOND_SHEET_NAME)}`;
+        }
+        if (/^[a-zA-Z0-9_-]{25,}$/.test(s)) {
+          return `https://docs.google.com/spreadsheets/d/${s}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.OUTBOND_SHEET_NAME)}`;
+        }
+        return s;
+      }
+
+      function parseOutbondNumber(val) {
+        if (val === null || val === undefined) return 0;
+        let s = String(val).trim();
+        if (!s || s === '-' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan') return 0;
+        s = s.replace(/\s+/g, '');
+        const hasComma = s.includes(',');
+        const hasDot = s.includes('.');
+        if (hasComma && hasDot) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          if (/^-?\d{1,3}(,\d{3})+$/.test(s)) {
+            s = s.replace(/,/g, '');
+          } else {
+            s = s.replace(',', '.');
+          }
+        } else if (hasDot) {
+          if ((s.match(/\./g) || []).length > 1) {
+            s = s.replace(/\./g, '');
+          }
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function findOutbondHeaderIndex(csvRows) {
+        const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+        // Prioritaskan baris ke-2 (index 1) sesuai struktur sheet, lalu pindai baris 1..5
+        const candidates = [1, 0, 2, 3, 4];
+        for (const idx of candidates) {
+          if (idx >= csvRows.length) continue;
+          const row = csvRows[idx];
+          if (!row) continue;
+          const normalized = row.map(norm);
+          if (normalized.includes('ship to') && (normalized.includes('ship to name') || normalized.includes('total order'))) {
+            return idx;
+          }
+        }
+        return csvRows.length > 1 ? 1 : 0;
+      }
+
+      function normalizeOutbondRows(csvRows) {
+        if (!csvRows || csvRows.length < 2) return [];
+        const headerIdx = findOutbondHeaderIndex(csvRows);
+        const headerRow = csvRows[headerIdx] || [];
+        const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const map = {};
+        headerRow.forEach((h, i) => {
+          const key = norm(h);
+          if (key && map[key] === undefined) map[key] = i;
+        });
+
+        const col = {
+          shipTo: map['ship to'] ?? 0,
+          shipToName: map['ship to name'] ?? 1,
+          city: map['city'] ?? 2,
+          owner: map['owner'] ?? 3,
+          typeOrder: map['type order'] ?? 4,
+          area: map['area'] ?? 5,
+          order: map['total order'] ?? map['total orderkey'] ?? 6,
+          cbm: map['cbm'] ?? 7,
+          periode: map['periode'] ?? 8,
+          dcName: map['dc name'] ?? 9,
+          cover: map['cover'] ?? 10,
+          wilayah: map['wilayah'] !== undefined ? map['wilayah'] : (headerRow.length > 11 ? 11 : -1)
+        };
+
+        const rawPeriodSamples = [];
+        for (let i = headerIdx + 1; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (r && r[col.shipTo] && String(r[col.shipTo]).trim()) {
+            const p = String(r[col.periode] ?? '').trim();
+            if (p.includes('/')) rawPeriodSamples.push(p);
+          }
+        }
+        const slashMode = detectSlashDateOrder(rawPeriodSamples);
+
+        const records = [];
+        for (let i = headerIdx + 1; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (!r || r.length === 0) continue;
+          const shipTo = String(r[col.shipTo] ?? '').trim().toUpperCase();
+          if (!shipTo || shipTo === 'SHIP TO') continue;
+
+          const shipToName = String(r[col.shipToName] ?? '').trim().replace(/\s+/g, ' ') || shipTo;
+          const city = String(r[col.city] ?? '').trim().replace(/\s+/g, ' ').toUpperCase() || '(KOSONG)';
+          const owner = String(r[col.owner] ?? '').trim().toUpperCase() || '-';
+          const typeOrder = String(r[col.typeOrder] ?? '').trim().replace(/\s+/g, ' ') || '(Kosong)';
+          const area = String(r[col.area] ?? '').trim().toUpperCase() || '-';
+          const order = parseOutbondNumber(r[col.order]);
+          const cbm = parseOutbondNumber(r[col.cbm]);
+          const parsedDate = parseDate(r[col.periode], slashMode);
+          const dcName = String(r[col.dcName] ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+          const cover = String(r[col.cover] ?? '').trim().toUpperCase();
+          const rawWilayah = col.wilayah >= 0 ? String(r[col.wilayah] ?? '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+          const wilayah = rawWilayah || '(Kosong)';
+
+          records.push({
+            id: i,
+            shipTo,
+            shipToName,
+            city,
+            owner,
+            typeOrder,
+            area,
+            order,
+            cbm,
+            periodKey: parsedDate ? parsedDate.periodKey : 'UNKNOWN',
+            dateKey: parsedDate ? parsedDate.dateKey : '',
+            periodLabel: parsedDate ? parsedDate.periodLabel : 'Tidak Diketahui',
+            dateLabel: parsedDate ? parsedDate.dateLabel : (String(r[col.periode] ?? '').trim() || '-'),
+            periodTimestamp: parsedDate ? parsedDate.timestamp : 0,
+            dcName,
+            cover,
+            coverRoute: deriveCoverRoute(cover),
+            tipeTujuan: deriveTipeTujuan(shipToName),
+            brand: deriveBrand(shipToName),
+            wilayah
+          });
+        }
+        return records;
+      }
+
+      async function fetchOutbondData(isManual = false) {
+        if (state.outbond.isRefreshing) return;
+        state.outbond.isRefreshing = true;
+        state.outbond.error = '';
+        if (isManual) setRefreshingUI(true);
+        const errBanner = document.getElementById('outbondErrorBanner');
+        if (errBanner) errBanner.classList.remove('visible');
+
+        const baseUrl = resolveOutbondCsvUrl(state.outbond.customUrl);
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const url = `${baseUrl}${sep}_ts=${Date.now()}`;
+
+        const metaEl = document.getElementById('outbondSourceMeta');
+        if (metaEl) {
+          metaEl.textContent = state.outbond.customUrl
+            ? `Sumber aktif (kustom): ${state.outbond.customUrl}`
+            : `Sumber aktif (default): tab "${CONFIG.OUTBOND_SHEET_NAME}" · gid ${CONFIG.OUTBOND_GID} · header baris ke-2 / auto-detect`;
+        }
+
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} (${res.statusText || 'Gagal terhubung ke Google Sheets Order pengiriman'})`);
+          }
+          const text = await res.text();
+          if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+            throw new Error('Respons berupa HTML login Google (akses sheet Order pengiriman belum publik).');
+          }
+          const csvRows = parseCSV(text);
+          const records = normalizeOutbondRows(csvRows);
+          if (records.length === 0) {
+            throw new Error('Tidak ada baris data valid ditemukan pada sheet Order pengiriman.');
+          }
+
+          state.outbond.rows = records;
+          state.outbond.isLoading = false;
+          state.outbond.hasLoaded = true;
+          state.outbond.lastUpdated = new Date();
+          populateOutbondFilterOptions();
+          if (state.activePage === 'outbond') {
+            renderOutbondPage();
+            updateLastUpdatedLabel();
+          }
+        } catch (err) {
+          console.error('Fetch Delivery Outbond KLL gagal:', err);
+          state.outbond.isLoading = false;
+          state.outbond.hasLoaded = true;
+          state.outbond.error = err && err.message ? err.message : 'Gagal memuat data Delivery Outbond KLL.';
+          const detailEl = document.getElementById('outbondErrorDetail');
+          if (detailEl) detailEl.textContent = `Detail: ${state.outbond.error}`;
+          if (errBanner) errBanner.classList.add('visible');
+          if (state.activePage === 'outbond') renderOutbondPage();
+        } finally {
+          state.outbond.isRefreshing = false;
+          if (isManual) setRefreshingUI(false);
+        }
+      }
+
+      function populateOutbondFilterOptions() {
+        const rows = state.outbond.rows;
+        const periodMap = new Map();
+        const typeSet = new Set();
+        const wilayahSet = new Set();
+        const coverSet = new Set();
+        const ownerSet = new Set();
+        let minDateKey = '';
+        let maxDateKey = '';
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (!periodMap.has(r.periodKey)) periodMap.set(r.periodKey, r.periodLabel);
+          if (r.typeOrder) typeSet.add(r.typeOrder);
+          if (r.wilayah) wilayahSet.add(r.wilayah);
+          if (r.coverRoute) coverSet.add(r.coverRoute);
+          if (r.owner) ownerSet.add(r.owner);
+          if (r.dateKey) {
+            if (!minDateKey || r.dateKey < minDateKey) minDateKey = r.dateKey;
+            if (!maxDateKey || r.dateKey > maxDateKey) maxDateKey = r.dateKey;
+          }
+        }
+
+        const fillSelect = (id, allLabel, items, currentVal, isPairs = false) => {
+          const el = document.getElementById(id);
+          if (!el) return currentVal;
+          el.innerHTML = `<option value="ALL">${escapeHtml(allLabel)}</option>` +
+            items.map((it) => isPairs
+              ? `<option value="${escapeHtml(it[0])}">${escapeHtml(it[1])}</option>`
+              : `<option value="${escapeHtml(it)}">${escapeHtml(it)}</option>`
+            ).join('');
+          const exists = isPairs ? items.some((it) => it[0] === currentVal) : items.includes(currentVal);
+          el.value = exists ? currentVal : 'ALL';
+          return el.value;
+        };
+
+        const f = state.outbond.filters;
+        f.periode = fillSelect('outbondFilterPeriode', 'Semua Bulan', Array.from(periodMap.entries()).sort((a, b) => a[0].localeCompare(b[0])), f.periode, true);
+        f.typeOrder = fillSelect('outbondFilterTypeOrder', 'Semua Type Order', Array.from(typeSet).sort((a, b) => a.localeCompare(b, 'id')), f.typeOrder);
+        f.wilayah = fillSelect('outbondFilterWilayah', 'Semua Wilayah', Array.from(wilayahSet).sort((a, b) => a.localeCompare(b, 'id')), f.wilayah);
+        f.coverRoute = fillSelect('outbondFilterCover', 'Semua Route', Array.from(coverSet).sort((a, b) => a.localeCompare(b, 'id')), f.coverRoute);
+        f.owner = fillSelect('outbondFilterOwner', 'Semua Owner', Array.from(ownerSet).sort((a, b) => a.localeCompare(b, 'id')), f.owner);
+
+        const elFrom = document.getElementById('outbondFilterDateFrom');
+        const elTo = document.getElementById('outbondFilterDateTo');
+        if (elFrom && minDateKey) { elFrom.min = minDateKey; elFrom.max = maxDateKey; }
+        if (elTo && maxDateKey) { elTo.min = minDateKey; elTo.max = maxDateKey; }
+      }
+
+      function renderOutbondPage() {
+        const loadingEl = document.getElementById('outbondLoadingState');
+        if (loadingEl) loadingEl.classList.toggle('visible', state.outbond.isLoading && state.outbond.rows.length === 0);
+
+        const f = state.outbond.filters;
+        const q = f.search.trim().toLowerCase();
+
+        const filtered = state.outbond.rows.filter((r) => {
+          if (f.periode !== 'ALL' && r.periodKey !== f.periode) return false;
+          if (f.dateFrom && r.dateKey < f.dateFrom) return false;
+          if (f.dateTo && r.dateKey > f.dateTo) return false;
+          if (f.area !== 'ALL' && r.area !== f.area) return false;
+          if (f.typeOrder !== 'ALL' && r.typeOrder !== f.typeOrder) return false;
+          if (f.wilayah !== 'ALL' && r.wilayah !== f.wilayah) return false;
+          if (f.tipeTujuan !== 'ALL' && r.tipeTujuan !== f.tipeTujuan) return false;
+          if (f.coverRoute !== 'ALL' && r.coverRoute !== f.coverRoute) return false;
+          if (f.owner !== 'ALL' && r.owner !== f.owner) return false;
+          if (q) {
+            const hay = `${r.shipTo} ${r.shipToName} ${r.city} ${r.wilayah} ${r.typeOrder}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        state.outbond.filteredRows = filtered;
+
+        let totalOrder = 0, totalCbm = 0;
+        let dkOrder = 0, dkCbm = 0, lkOrder = 0, lkCbm = 0;
+        let sdjOrder = 0, sdjCbm = 0;
+        const destMap = new Map();
+        const typeMap = new Map();
+        const wilayahMap = new Map();
+        const monthMap = new Map();
+        const dayMap = new Map();
+
+        for (let i = 0; i < filtered.length; i++) {
+          const r = filtered[i];
+          totalOrder += r.order;
+          totalCbm += r.cbm;
+
+          if (r.area === 'DK') { dkOrder += r.order; dkCbm += r.cbm; }
+          else if (r.area === 'LK') { lkOrder += r.order; lkCbm += r.cbm; }
+
+          if (r.cover === 'SIDOARJO') { sdjOrder += r.order; sdjCbm += r.cbm; }
+
+          // Destination / Store aggregation
+          let d = destMap.get(r.shipTo);
+          if (!d) {
+            d = {
+              shipTo: r.shipTo,
+              shipToName: r.shipToName,
+              city: r.city,
+              wilayah: r.wilayah,
+              owner: r.owner,
+              tipeTujuan: r.tipeTujuan,
+              brand: r.brand,
+              coverRoute: r.coverRoute,
+              rowCount: 0,
+              order: 0,
+              cbm: 0,
+              daysSet: new Set(),
+              typeBreakdown: new Map(),
+              monthBreakdown: new Map()
+            };
+            destMap.set(r.shipTo, d);
+          }
+          if (d.wilayah === '(Kosong)' && r.wilayah !== '(Kosong)') d.wilayah = r.wilayah;
+          d.rowCount++;
+          d.order += r.order;
+          d.cbm += r.cbm;
+          if (r.dateKey) d.daysSet.add(r.dateKey);
+          const tb = d.typeBreakdown.get(r.typeOrder) || { order: 0, cbm: 0 };
+          tb.order += r.order; tb.cbm += r.cbm;
+          d.typeBreakdown.set(r.typeOrder, tb);
+          const mb = d.monthBreakdown.get(r.periodKey) || { label: r.periodLabel, order: 0, cbm: 0 };
+          mb.order += r.order; mb.cbm += r.cbm;
+          d.monthBreakdown.set(r.periodKey, mb);
+
+          // Type Order
+          const tp = typeMap.get(r.typeOrder) || { typeOrder: r.typeOrder, order: 0, cbm: 0 };
+          tp.order += r.order; tp.cbm += r.cbm;
+          typeMap.set(r.typeOrder, tp);
+
+          // Wilayah
+          const wl = wilayahMap.get(r.wilayah) || { wilayah: r.wilayah, order: 0, cbm: 0 };
+          wl.order += r.order; wl.cbm += r.cbm;
+          wilayahMap.set(r.wilayah, wl);
+
+          // Monthly & Daily trends
+          const mo = monthMap.get(r.periodKey) || { key: r.periodKey, label: r.periodLabel, order: 0, cbm: 0 };
+          mo.order += r.order; mo.cbm += r.cbm;
+          monthMap.set(r.periodKey, mo);
+
+          if (r.dateKey) {
+            const dy = dayMap.get(r.dateKey) || { key: r.dateKey, label: r.dateLabel, order: 0, cbm: 0 };
+            dy.order += r.order; dy.cbm += r.cbm;
+            dayMap.set(r.dateKey, dy);
+          }
+        }
+
+        const destinations = Array.from(destMap.values()).map((d) => ({
+          ...d,
+          deliveryDays: d.daysSet.size,
+          cbmPerOrder: d.order > 0 ? d.cbm / d.order : 0,
+          orderShare: totalOrder > 0 ? (d.order / totalOrder) * 100 : 0,
+          cbmShare: totalCbm > 0 ? (d.cbm / totalCbm) * 100 : 0
+        }));
+        state.outbond.storesMap = destMap;
+
+        const storeCount = destinations.filter((d) => d.tipeTujuan === 'Store').length;
+        const whCount = destinations.filter((d) => d.tipeTujuan === 'Warehouse').length;
+        const otherCount = destinations.length - storeCount - whCount;
+
+        // Top Store (ST) KPI highlight (falls back to overall #1 if no Store in filter)
+        const storeOnlySorted = destinations.filter((d) => d.tipeTujuan === 'Store').sort((a, b) => b.order - a.order);
+        const allSorted = [...destinations].sort((a, b) => b.order - a.order);
+        const topDest = storeOnlySorted[0] || allSorted[0] || null;
+
+        document.getElementById('outbondFilterSummary').innerHTML =
+          `<span class="filter-summary-text tabular-nums">${fmtInt(filtered.length)} dari ${fmtInt(state.outbond.rows.length)} baris pengiriman terfilter</span>`;
+
+        document.getElementById('outbondKpiOrder').textContent = fmtInt(totalOrder);
+        document.getElementById('outbondKpiOrderSub').textContent = `${fmtInt(filtered.length)} baris transaksi terfilter`;
+
+        document.getElementById('outbondKpiCbm').textContent = `${fmtDec(totalCbm)} m³`;
+        document.getElementById('outbondKpiCbmSub').textContent = totalOrder > 0
+          ? `Rata-rata ${fmtDec(totalCbm / totalOrder, 3)} m³ / order`
+          : 'Belum ada order pada filter';
+
+        if (topDest) {
+          document.getElementById('outbondKpiTopStore').textContent = `${topDest.shipTo} · ${topDest.shipToName}`;
+          document.getElementById('outbondKpiTopStoreSub').textContent =
+            `${fmtInt(topDest.order)} order · ${fmtDec(topDest.cbm)} m³ · ${topDest.city} (${fmtPct(topDest.orderShare)})`;
+        } else {
+          document.getElementById('outbondKpiTopStore').textContent = '-';
+          document.getElementById('outbondKpiTopStoreSub').textContent = 'Tidak ada data store';
+        }
+
+        document.getElementById('outbondKpiDest').textContent = fmtInt(destinations.length);
+        document.getElementById('outbondKpiDestSub').textContent =
+          `Store: ${fmtInt(storeCount)} · WH: ${fmtInt(whCount)} · Lainnya: ${fmtInt(otherCount)}`;
+
+        const dkLkTotOrder = dkOrder + lkOrder;
+        const dkPct = dkLkTotOrder > 0 ? (dkOrder / dkLkTotOrder) * 100 : 0;
+        const lkPct = dkLkTotOrder > 0 ? (lkOrder / dkLkTotOrder) * 100 : 0;
+        document.getElementById('outbondKpiDkLk').innerHTML =
+          `<span class="dk-text">DK ${fmtInt(dkOrder)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span class="lk-text">LK ${fmtInt(lkOrder)}</span>`;
+        document.getElementById('outbondKpiDkLkSub').textContent =
+          `DK: ${fmtPct(dkPct)} (${fmtDec(dkCbm)} m³) · LK: ${fmtPct(lkPct)} (${fmtDec(lkCbm)} m³)`;
+
+        const sdjPct = totalCbm > 0 ? (sdjCbm / totalCbm) * 100 : 0;
+        document.getElementById('outbondKpiSdj').textContent = `${fmtDec(sdjCbm)} m³`;
+        document.getElementById('outbondKpiSdjSub').textContent =
+          `${fmtPct(sdjPct)} dari total CBM · ${fmtInt(sdjOrder)} order`;
+
+        // Chart 1: Trend
+        const monthsSorted = Array.from(monthMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        const daysSorted = Array.from(dayMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        const gran = state.outbond.trendGranularity;
+        const useDaily = gran === 'daily' || (gran === 'auto' && monthsSorted.length <= 1 && daysSorted.length > 1);
+        const trendSeries = useDaily ? daysSorted : monthsSorted;
+        document.getElementById('outbondTrendSubtitle').textContent = useDaily
+          ? 'Perbandingan total delivery order dan CBM per tanggal'
+          : 'Perbandingan total delivery order dan CBM per bulan';
+
+        upsertChart('outbondTrend', 'chartOutbondTrend', 'emptyChartOutbondTrend', trendSeries.length > 0, (t) => ({
+          type: 'line',
+          data: {
+            labels: trendSeries.map((p) => p.label),
+            datasets: [
+              {
+                label: 'Total Order',
+                data: trendSeries.map((p) => p.order),
+                borderColor: t.blue,
+                backgroundColor: 'rgba(37, 99, 235, 0.10)',
+                fill: true,
+                tension: 0.28,
+                yAxisID: 'yOrder',
+                pointRadius: useDaily && trendSeries.length > 45 ? 1.5 : 4,
+                pointHoverRadius: 6
+              },
+              {
+                label: 'Total CBM (m³)',
+                data: trendSeries.map((p) => Number(p.cbm.toFixed(2))),
+                borderColor: t.teal,
+                backgroundColor: 'rgba(13, 148, 136, 0.12)',
+                fill: true,
+                tension: 0.28,
+                yAxisID: 'yCbm',
+                pointRadius: useDaily && trendSeries.length > 45 ? 1.5 : 4,
+                pointHoverRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ctx.datasetIndex === 0
+                    ? ` Total Order: ${fmtInt(ctx.parsed.y)}`
+                    : ` CBM: ${fmtDec(ctx.parsed.y)} m³`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.muted, maxRotation: 45, autoSkip: true, maxTicksLimit: 24, font: { size: 11 } } },
+              yOrder: { type: 'linear', position: 'left', grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) }, title: { display: true, text: 'Total Order', color: t.blue } },
+              yCbm: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: t.teal, callback: (v) => fmtInt(v) }, title: { display: true, text: 'Total CBM (m³)', color: t.teal } }
+            }
+          }
+        }));
+
+        // Chart 2: Top 15 Store dengan Delivery Terbanyak
+        const topMetric = state.outbond.topMetric;
+        const topScope = state.outbond.topScope;
+        const topCandidates = topScope === 'Store'
+          ? destinations.filter((d) => d.tipeTujuan === 'Store')
+          : destinations;
+        const top15 = [...topCandidates]
+          .sort((a, b) => (topMetric === 'cbm' ? b.cbm - a.cbm : b.order - a.order))
+          .slice(0, 15);
+        document.getElementById('outbondTopStoreSubtitle').textContent =
+          `Top 15 ${topScope === 'Store' ? 'Store (ST)' : 'Tujuan (ST + WH)'} berdasarkan ${topMetric === 'cbm' ? 'volume CBM (m³)' : 'total delivery order'}`;
+
+        upsertChart('outbondTopStores', 'chartOutbondTopStores', 'emptyChartOutbondTopStores', top15.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: top15.map((d) => `${d.shipTo} - ${d.shipToName.replace(/^ST\s+AHI\s+/i, '').slice(0, 22)}`),
+            datasets: [{
+              label: topMetric === 'cbm' ? 'Total CBM (m³)' : 'Total Order',
+              data: top15.map((d) => topMetric === 'cbm' ? Number(d.cbm.toFixed(2)) : d.order),
+              backgroundColor: top15.map((_, idx) => idx === 0 ? t.teal : (topMetric === 'cbm' ? t.navy : t.blue)),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  title: (items) => {
+                    const d = top15[items[0].dataIndex];
+                    return `${d.shipTo} - ${d.shipToName}`;
+                  },
+                  label: (ctx) => {
+                    const d = top15[ctx.dataIndex];
+                    return [
+                      ` Order: ${fmtInt(d.order)} (${fmtPct(d.orderShare)})`,
+                      ` CBM: ${fmtDec(d.cbm)} m³ | City: ${d.city}`
+                    ];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text, font: { size: 11 } } }
+            }
+          }
+        }));
+
+        // Chart 3: Type Order Top 10
+        const topTypes = Array.from(typeMap.values()).sort((a, b) => b.order - a.order).slice(0, 10);
+        upsertChart('outbondTypeOrder', 'chartOutbondTypeOrder', 'emptyChartOutbondTypeOrder', topTypes.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: topTypes.map((tp) => tp.typeOrder),
+            datasets: [{
+              label: 'Total Order',
+              data: topTypes.map((tp) => tp.order),
+              backgroundColor: t.orange,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => {
+                    const tp = topTypes[ctx.dataIndex];
+                    return ` Order: ${fmtInt(tp.order)} | CBM: ${fmtDec(tp.cbm)} m³`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              y: { grid: { display: false }, ticks: { color: t.text, font: { size: 11 } } }
+            }
+          }
+        }));
+
+        // Chart 4: Top 15 Wilayah
+        const topWilayah = Array.from(wilayahMap.values()).sort((a, b) => b.order - a.order).slice(0, 15);
+        upsertChart('outbondWilayah', 'chartOutbondWilayah', 'emptyChartOutbondWilayah', topWilayah.length > 0, (t) => ({
+          type: 'bar',
+          data: {
+            labels: topWilayah.map((w) => w.wilayah),
+            datasets: [
+              { label: 'Total Order', data: topWilayah.map((w) => w.order), backgroundColor: t.navy, borderRadius: 4, yAxisID: 'yOrder' },
+              { label: 'Total CBM (m³)', data: topWilayah.map((w) => Number(w.cbm.toFixed(2))), backgroundColor: t.teal, borderRadius: 4, yAxisID: 'yCbm' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => ctx.datasetIndex === 0
+                    ? ` Order: ${fmtInt(ctx.parsed.y)}`
+                    : ` CBM: ${fmtDec(ctx.parsed.y)} m³`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: t.text, maxRotation: 45, font: { size: 11 } } },
+              yOrder: { type: 'linear', position: 'left', grid: { color: t.grid }, ticks: { color: t.muted, callback: (v) => fmtInt(v) } },
+              yCbm: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { color: t.teal, callback: (v) => fmtInt(v) } }
+            }
+          }
+        }));
+
+        // Chart 5: Area DK vs LK Doughnut
+        upsertChart('outbondArea', 'chartOutbondArea', 'emptyChartOutbondArea', dkLkTotOrder > 0, (t) => ({
+          type: 'doughnut',
+          data: {
+            labels: ['Dalam Kota (DK)', 'Luar Kota (LK)'],
+            datasets: [{
+              data: [dkOrder, lkOrder],
+              backgroundColor: [t.blue, t.orange],
+              borderWidth: 2,
+              borderColor: t.surface
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: t.text, usePointStyle: true } },
+              tooltip: {
+                backgroundColor: t.tooltipBg,
+                callbacks: {
+                  label: (ctx) => {
+                    const val = ctx.parsed || 0;
+                    const cbmVal = ctx.dataIndex === 0 ? dkCbm : lkCbm;
+                    const pct = dkLkTotOrder > 0 ? (val / dkLkTotOrder) * 100 : 0;
+                    return ` ${ctx.label}: ${fmtInt(val)} order (${fmtPct(pct)}) · ${fmtDec(cbmVal)} m³`;
+                  }
+                }
+              }
+            }
+          }
+        }));
+
+        // Ranking Table: Store / Tujuan dengan Delivery Terbanyak
+        renderOutbondStoresTable(destinations, totalOrder, totalCbm);
+        // Paginated Detail Table
+        renderOutbondDetailTable(filtered);
+      }
+
+      function renderOutbondStoresTable(destinations, grandOrder, grandCbm) {
+        const scope = state.outbond.rankScope;
+        const sq = (state.outbond.storesTable.search || '').trim().toLowerCase();
+        let list = destinations.filter((d) => scope === 'ALL' || d.tipeTujuan === scope);
+        if (sq) {
+          list = list.filter((d) =>
+            `${d.shipTo} ${d.shipToName} ${d.city} ${d.wilayah}`.toLowerCase().includes(sq)
+          );
+        }
+
+        const sk = state.outbond.storesTable.sortKey;
+        const dir = state.outbond.storesTable.sortDir === 'asc' ? 1 : -1;
+        list.sort((a, b) => {
+          const va = a[sk]; const vb = b[sk];
+          if (typeof va === 'string') return va.localeCompare(String(vb || ''), 'id') * dir;
+          return ((va || 0) - (vb || 0)) * dir;
+        });
+
+        state.outbond.storesList = list;
+        document.getElementById('outbondStoresSubtitle').textContent =
+          `Menampilkan ${fmtInt(list.length)} ${scope === 'ALL' ? 'tujuan' : scope} diurutkan berdasarkan ${sk === 'cbm' ? 'CBM' : sk} — klik baris untuk rincian Type Order`;
+
+        const tbody = document.getElementById('outbondStoresTableBody');
+        const tfoot = document.getElementById('outbondStoresTableFoot');
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text-muted)">Tidak ada data store sesuai filter</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        let sumRows = 0, sumOrd = 0, sumCbm = 0;
+        tbody.innerHTML = list.map((d, idx) => {
+          sumRows += d.rowCount; sumOrd += d.order; sumCbm += d.cbm;
+          const coverBadge = d.coverRoute === CONFIG.COVER_LABELS.SIDOARJO
+            ? `<span class="badge badge-sidoarjo">${escapeHtml(d.coverRoute)}</span>`
+            : `<span class="badge badge-direct">${escapeHtml(d.coverRoute)}</span>`;
+          return `<tr class="clickable-row" data-outbond-shipto="${escapeHtml(d.shipTo)}">
+            <td class="num">${idx + 1}</td>
+            <td class="tabular-nums"><strong>${escapeHtml(d.shipTo)}</strong></td>
+            <td class="wrap-cell">${escapeHtml(d.shipToName)}</td>
+            <td>${escapeHtml(d.city)}</td>
+            <td>${escapeHtml(d.wilayah)}</td>
+            <td><span class="badge ${d.tipeTujuan === 'Store' ? 'badge-dk' : 'badge-lk'}">${escapeHtml(d.tipeTujuan)}</span></td>
+            <td>${coverBadge}</td>
+            <td class="num">${fmtInt(d.deliveryDays)}</td>
+            <td class="num">${fmtInt(d.rowCount)}</td>
+            <td class="num"><strong>${fmtInt(d.order)}</strong></td>
+            <td class="num">${fmtDec(d.cbm)}</td>
+            <td class="num">${fmtDec(d.cbmPerOrder, 3)}</td>
+            <td class="num">${fmtPct(d.orderShare)}</td>
+          </tr>`;
+        }).join('');
+
+        const pctGrand = grandOrder > 0 ? (sumOrd / grandOrder) * 100 : 0;
+        tfoot.innerHTML = `<tr>
+          <td colspan="8">TOTAL (${fmtInt(list.length)} ${scope === 'ALL' ? 'tujuan' : scope})</td>
+          <td class="num">${fmtInt(sumRows)}</td>
+          <td class="num">${fmtInt(sumOrd)}</td>
+          <td class="num">${fmtDec(sumCbm)}</td>
+          <td class="num">${fmtDec(sumOrd > 0 ? sumCbm / sumOrd : 0, 3)}</td>
+          <td class="num">${fmtPct(pctGrand)}</td>
+        </tr>`;
+      }
+
+      function renderOutbondDetailTable(filtered) {
+        const dt = state.outbond.detailTable;
+        const dir = dt.sortDir === 'asc' ? 1 : -1;
+        const sk = dt.sortKey;
+        const sorted = [...filtered].sort((a, b) => {
+          const va = a[sk]; const vb = b[sk];
+          if (typeof va === 'string') return va.localeCompare(String(vb || ''), 'id') * dir;
+          return ((va || 0) - (vb || 0)) * dir;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(sorted.length / dt.pageSize));
+        if (dt.page > totalPages) dt.page = totalPages;
+        if (dt.page < 1) dt.page = 1;
+        const start = (dt.page - 1) * dt.pageSize;
+        const pageRows = sorted.slice(start, start + dt.pageSize);
+
+        const tbody = document.getElementById('outbondDetailTableBody');
+        if (pageRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text-muted)">Tidak ada transaksi sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = pageRows.map((r) => `
+            <tr class="clickable-row" data-outbond-shipto="${escapeHtml(r.shipTo)}">
+              <td class="tabular-nums">${escapeHtml(r.dateLabel)}</td>
+              <td class="tabular-nums"><strong>${escapeHtml(r.shipTo)}</strong></td>
+              <td class="wrap-cell">${escapeHtml(r.shipToName)}</td>
+              <td>${escapeHtml(r.city)}</td>
+              <td>${escapeHtml(r.wilayah)}</td>
+              <td>${escapeHtml(r.typeOrder)}</td>
+              <td><span class="badge ${r.area === 'DK' ? 'badge-dk' : 'badge-lk'}">${escapeHtml(r.area)}</span></td>
+              <td>${escapeHtml(r.owner)}</td>
+              <td>${escapeHtml(r.coverRoute)}</td>
+              <td class="num"><strong>${fmtInt(r.order)}</strong></td>
+              <td class="num">${fmtDec(r.cbm)}</td>
+            </tr>
+          `).join('');
+        }
+
+        document.getElementById('outbondDetailPageInfo').textContent =
+          sorted.length > 0
+            ? `Menampilkan ${fmtInt(start + 1)}–${fmtInt(Math.min(start + dt.pageSize, sorted.length))} dari ${fmtInt(sorted.length)} baris`
+            : 'Menampilkan 0 baris';
+        document.getElementById('outbondDetailPageNum').textContent = `Hal ${dt.page} / ${totalPages}`;
+        document.getElementById('outbondDetailPrevBtn').disabled = dt.page <= 1;
+        document.getElementById('outbondDetailNextBtn').disabled = dt.page >= totalPages;
+      }
+
+      function openOutbondDrawer(shipTo) {
+        const d = state.outbond.storesMap.get(shipTo);
+        if (!d) return;
+        document.getElementById('drawerShipTo').textContent = `${d.shipTo} · ${d.city} · ${d.wilayah}`;
+        document.getElementById('drawerTitle').textContent = d.shipToName;
+
+        const typesHtml = Array.from(d.typeBreakdown.entries())
+          .sort((a, b) => b[1].order - a[1].order)
+          .map(([k, v]) => `<tr>
+            <td>${escapeHtml(k)}</td>
+            <td class="num">${fmtInt(v.order)}</td>
+            <td class="num">${fmtDec(v.cbm)}</td>
+          </tr>`).join('');
+
+        const monthsHtml = Array.from(d.monthBreakdown.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([, v]) => `<tr>
+            <td>${escapeHtml(v.label)}</td>
+            <td class="num">${fmtInt(v.order)}</td>
+            <td class="num">${fmtDec(v.cbm)}</td>
+          </tr>`).join('');
+
+        document.getElementById('drawerBody').innerHTML = `
+          <div class="drawer-kv-grid">
+            <div class="drawer-kv"><div class="drawer-kv-label">Tipe Tujuan</div><div class="drawer-kv-val">${escapeHtml(d.tipeTujuan)}</div></div>
+            <div class="drawer-kv"><div class="drawer-kv-label">Owner / Brand</div><div class="drawer-kv-val">${escapeHtml(d.owner)} · ${escapeHtml(d.brand)}</div></div>
+            <div class="drawer-kv"><div class="drawer-kv-label">Total Order</div><div class="drawer-kv-val tabular-nums">${fmtInt(d.order)}</div></div>
+            <div class="drawer-kv"><div class="drawer-kv-label">Total CBM</div><div class="drawer-kv-val tabular-nums">${fmtDec(d.cbm)} m³</div></div>
+            <div class="drawer-kv"><div class="drawer-kv-label">Hari Pengiriman</div><div class="drawer-kv-val tabular-nums">${fmtInt(d.daysSet.size)} hari</div></div>
+            <div class="drawer-kv"><div class="drawer-kv-label">Cover Route</div><div class="drawer-kv-val">${escapeHtml(d.coverRoute)}</div></div>
+          </div>
+          <div class="drawer-section">
+            <h3 class="drawer-section-title">Rincian Type Order</h3>
+            <table style="font-size:12px"><thead><tr><th>Type Order</th><th class="num">Order</th><th class="num">CBM (m³)</th></tr></thead><tbody>${typesHtml}</tbody></table>
+          </div>
+          <div class="drawer-section">
+            <h3 class="drawer-section-title">Ringkasan Bulanan</h3>
+            <table style="font-size:12px"><thead><tr><th>Bulan</th><th class="num">Order</th><th class="num">CBM (m³)</th></tr></thead><tbody>${monthsHtml}</tbody></table>
+          </div>
+        `;
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('detailDrawer').classList.add('open');
+      }
+
+      /* =====================================================================
          13. THEME (DARK / LIGHT MODE - HANYA PREFERENSI TAMPILAN)
          ===================================================================== */
       function initTheme() {
@@ -5966,6 +7225,8 @@
         document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
         try { localStorage.setItem('demand_plan_theme', isDark ? 'dark' : 'light'); } catch (_) {}
         if (state.activePage === 'sla' && state.sla.hasLoaded) {
+          renderActivePage();
+        } else if (state.activePage === 'outbond' && state.outbond.hasLoaded) {
           renderActivePage();
         } else if (!state.isLoading && state.rawRows.length > 0) {
           renderActivePage();
@@ -5984,6 +7245,9 @@
         renderActivePage();
         if (pageName === 'sla' && !state.sla.hasLoaded && !state.sla.isRefreshing) {
           fetchSlaData(false);
+        }
+        if (pageName === 'outbond' && !state.outbond.hasLoaded && !state.outbond.isRefreshing) {
+          fetchOutbondData(false);
         }
       }
 
@@ -6016,12 +7280,15 @@
         document.getElementById('refreshBtn').addEventListener('click', () => {
           if (state.activePage === 'sla') {
             fetchSlaData(true);
+          } else if (state.activePage === 'outbond') {
+            fetchOutbondData(true);
           } else {
             fetchSheetData(true);
           }
         });
         document.getElementById('retryBtn').addEventListener('click', () => fetchSheetData(true));
         document.getElementById('slaRetryBtn').addEventListener('click', () => fetchSlaData(true));
+        document.getElementById('outbondRetryBtn').addEventListener('click', () => fetchOutbondData(true));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           applyTheme(!document.documentElement.classList.contains('dark'));
         });
@@ -6503,6 +7770,168 @@
             ])
           );
         });
+
+        // Delivery Outbond KLL Controls
+        const outbondSelectIds = [
+          ['outbondFilterPeriode', 'periode'],
+          ['outbondFilterArea', 'area'],
+          ['outbondFilterTypeOrder', 'typeOrder'],
+          ['outbondFilterWilayah', 'wilayah'],
+          ['outbondFilterTipe', 'tipeTujuan'],
+          ['outbondFilterCover', 'coverRoute'],
+          ['outbondFilterOwner', 'owner']
+        ];
+        outbondSelectIds.forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('change', (e) => {
+            state.outbond.filters[key] = e.target.value;
+            state.outbond.detailTable.page = 1;
+            renderOutbondPage();
+          });
+        });
+        document.getElementById('outbondFilterDateFrom').addEventListener('change', (e) => {
+          state.outbond.filters.dateFrom = e.target.value;
+          state.outbond.detailTable.page = 1;
+          renderOutbondPage();
+        });
+        document.getElementById('outbondFilterDateTo').addEventListener('change', (e) => {
+          state.outbond.filters.dateTo = e.target.value;
+          state.outbond.detailTable.page = 1;
+          renderOutbondPage();
+        });
+        document.getElementById('outbondFilterSearch').addEventListener('input', (e) => {
+          state.outbond.filters.search = e.target.value;
+          state.outbond.detailTable.page = 1;
+          renderOutbondPage();
+        });
+        document.getElementById('outbondResetFilterBtn').addEventListener('click', () => {
+          state.outbond.filters = {
+            periode: 'ALL', dateFrom: '', dateTo: '', area: 'ALL',
+            typeOrder: 'ALL', wilayah: 'ALL', tipeTujuan: 'ALL',
+            coverRoute: 'ALL', owner: 'ALL', search: ''
+          };
+          state.outbond.storesTable.search = '';
+          state.outbond.detailTable.page = 1;
+          ['outbondFilterPeriode', 'outbondFilterArea', 'outbondFilterTypeOrder', 'outbondFilterWilayah', 'outbondFilterTipe', 'outbondFilterCover', 'outbondFilterOwner'].forEach((id) => {
+            document.getElementById(id).value = 'ALL';
+          });
+          document.getElementById('outbondFilterDateFrom').value = '';
+          document.getElementById('outbondFilterDateTo').value = '';
+          document.getElementById('outbondFilterSearch').value = '';
+          document.getElementById('outbondStoresSearch').value = '';
+          renderOutbondPage();
+        });
+        document.getElementById('outbondToggleSourceBtn').addEventListener('click', () => {
+          const panel = document.getElementById('outbondSourcePanel');
+          panel.classList.toggle('open');
+          if (panel.classList.contains('open')) {
+            document.getElementById('outbondSourceUrlInput').value = state.outbond.customUrl || '';
+          }
+        });
+        document.getElementById('outbondApplySourceBtn').addEventListener('click', () => {
+          state.outbond.customUrl = document.getElementById('outbondSourceUrlInput').value.trim();
+          state.outbond.hasLoaded = false;
+          state.outbond.isLoading = true;
+          fetchOutbondData(true);
+        });
+        document.getElementById('outbondResetSourceBtn').addEventListener('click', () => {
+          state.outbond.customUrl = '';
+          document.getElementById('outbondSourceUrlInput').value = '';
+          state.outbond.hasLoaded = false;
+          state.outbond.isLoading = true;
+          fetchOutbondData(true);
+        });
+        document.querySelectorAll('#outbondTrendGranTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.outbond.trendGranularity = btn.dataset.outbondGran;
+            document.querySelectorAll('#outbondTrendGranTabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOutbondPage();
+          });
+        });
+        document.querySelectorAll('#outbondTopMetricTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.outbond.topMetric = btn.dataset.outbondMetric;
+            document.querySelectorAll('#outbondTopMetricTabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOutbondPage();
+          });
+        });
+        document.querySelectorAll('#outbondTopScopeTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.outbond.topScope = btn.dataset.outbondScope;
+            document.querySelectorAll('#outbondTopScopeTabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOutbondPage();
+          });
+        });
+        document.querySelectorAll('#outbondRankScopeTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.outbond.rankScope = btn.dataset.outbondRankScope;
+            document.querySelectorAll('#outbondRankScopeTabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOutbondPage();
+          });
+        });
+        document.getElementById('outbondStoresSearch').addEventListener('input', (e) => {
+          state.outbond.storesTable.search = e.target.value;
+          renderOutbondPage();
+        });
+        document.querySelectorAll('#page-outbond th[data-outbond-store-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-outbond-store-sort');
+            if (state.outbond.storesTable.sortKey === key) {
+              state.outbond.storesTable.sortDir = state.outbond.storesTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.outbond.storesTable.sortKey = key;
+              state.outbond.storesTable.sortDir = ['shipTo', 'shipToName', 'city', 'wilayah'].includes(key) ? 'asc' : 'desc';
+            }
+            renderOutbondPage();
+          });
+        });
+        document.querySelectorAll('#page-outbond th[data-outbond-detail-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-outbond-detail-sort');
+            if (state.outbond.detailTable.sortKey === key) {
+              state.outbond.detailTable.sortDir = state.outbond.detailTable.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.outbond.detailTable.sortKey = key;
+              state.outbond.detailTable.sortDir = ['shipTo', 'shipToName', 'city', 'wilayah', 'typeOrder', 'area', 'owner', 'coverRoute'].includes(key) ? 'asc' : 'desc';
+            }
+            state.outbond.detailTable.page = 1;
+            renderOutbondDetailTable(state.outbond.filteredRows);
+          });
+        });
+        document.getElementById('outbondDetailPageSize').addEventListener('change', (e) => {
+          state.outbond.detailTable.pageSize = parseInt(e.target.value, 10) || 25;
+          state.outbond.detailTable.page = 1;
+          renderOutbondDetailTable(state.outbond.filteredRows);
+        });
+        document.getElementById('outbondDetailPrevBtn').addEventListener('click', () => {
+          if (state.outbond.detailTable.page > 1) {
+            state.outbond.detailTable.page--;
+            renderOutbondDetailTable(state.outbond.filteredRows);
+          }
+        });
+        document.getElementById('outbondDetailNextBtn').addEventListener('click', () => {
+          state.outbond.detailTable.page++;
+          renderOutbondDetailTable(state.outbond.filteredRows);
+        });
+        document.getElementById('page-outbond').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-outbond-shipto]');
+          if (tr) openOutbondDrawer(tr.getAttribute('data-outbond-shipto'));
+        });
+        document.getElementById('exportOutbondStoresCsvBtn').addEventListener('click', () => {
+          const list = state.outbond.storesList || [];
+          downloadCsv(
+            'peringkat-store-delivery-outbond-kll.csv',
+            ['Ship to', 'Nama Store / Tujuan', 'City', 'Wilayah', 'Tipe', 'Owner', 'Cover Route', 'Hari Kirim', 'Jml Baris', 'Total Order', 'Total CBM', 'CBM / Order', '% Order'],
+            list.map((d) => [d.shipTo, d.shipToName, d.city, d.wilayah, d.tipeTujuan, d.owner, d.coverRoute, d.deliveryDays, d.rowCount, d.order, Number(d.cbm.toFixed(4)), Number(d.cbmPerOrder.toFixed(4)), Number(d.orderShare.toFixed(2))])
+          );
+        });
+        document.getElementById('exportOutbondDetailCsvBtn').addEventListener('click', () => {
+          const list = state.outbond.filteredRows || [];
+          downloadCsv(
+            'detail-delivery-outbond-kll.csv',
+            ['Tanggal', 'Ship to', 'Ship to Name', 'City', 'Wilayah', 'Type Order', 'Area', 'Owner', 'DC Name', 'Cover Route', 'Total Order', 'CBM'],
+            list.map((r) => [r.dateLabel, r.shipTo, r.shipToName, r.city, r.wilayah, r.typeOrder, r.area, r.owner, r.dcName, r.coverRoute, r.order, r.cbm])
+          );
+        });
       }
 
       function init() {
@@ -6513,6 +7942,7 @@
         state.refreshTimer = setInterval(() => {
           fetchSheetData(false);
           fetchSlaData(false);
+          if (state.outbond.hasLoaded) fetchOutbondData(false);
         }, CONFIG.REFRESH_INTERVAL_MS);
       }
 
