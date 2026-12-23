@@ -1587,18 +1587,87 @@
       gap: 14px;
     }
 
+    .sla-scope-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sla-scope-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sla-scope-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sla-scope-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sla-kpi-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .sla-kpi-split strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sla-kpi-split .sla-pill-dk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      font-weight: 600;
+    }
+
+    .sla-kpi-split .sla-pill-lk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+
     table.sla-grouped-table thead tr:first-child th {
       top: 0;
       height: 34px;
       padding: 7px 12px;
       text-align: center;
       border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
     }
 
     table.sla-grouped-table thead tr:nth-child(2) th {
       top: 34px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
     }
 
     table.sla-grouped-table th.sla-group-sla {
@@ -1613,9 +1682,26 @@
       border-left: 1px solid var(--border-strong);
     }
 
+    table.sla-grouped-table th.sla-group-dk {
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      border-left: 1px solid var(--border-strong);
+    }
+
+    table.sla-grouped-table th.sla-group-lk {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border-left: 1px solid var(--border-strong);
+    }
+
     table.sla-grouped-table th.sla-col-divider,
     table.sla-grouped-table td.sla-col-divider {
       border-left: 1px solid var(--border-hairline);
+    }
+
+    table.sla-grouped-table th.sla-col-subdivider,
+    table.sla-grouped-table td.sla-col-subdivider {
+      border-left: 1px dashed var(--border-strong);
     }
 
     table.sla-grouped-table tbody tr.sla-row-empty td {
@@ -2671,8 +2757,20 @@
             <button id="slaRetryBtn" class="btn" type="button">Coba lagi</button>
           </div>
 
-          <!-- SLA Filter & Separate Source Link Card -->
+          <!-- SLA Filter & Scope Selector Card -->
           <section class="filter-card" aria-label="Filter SLA dan OTIF">
+            <div class="sla-scope-bar">
+              <div class="sla-scope-group">
+                <span class="sla-scope-label">Cakupan Area</span>
+                <div class="segmented-tabs" id="slaScopeTabs" role="tablist" aria-label="Pilih cakupan SLA dan OTIF">
+                  <button class="seg-btn active" data-sla-scope="ALL" type="button">ALL (DK + LK)</button>
+                  <button class="seg-btn" data-sla-scope="DK" type="button">DK (Dalam Kota)</button>
+                  <button class="seg-btn" data-sla-scope="LK" type="button">LK (Luar Kota)</button>
+                </div>
+              </div>
+              <div id="slaScopeNote" class="sla-scope-note">Sumber: sheet SLA&amp;OTIF (SLA/OTIF DK, LK, dan ALL gabungan)</div>
+            </div>
+
             <div class="sla-filter-grid">
               <div class="filter-field">
                 <label class="filter-label" for="slaFilterPeriode">Periode (Bulan)</label>
@@ -2730,18 +2828,19 @@
           <div class="sla-kpi-grid">
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">SLA Achievement (%)</span>
+                <span id="slaKpiPctLabel" class="kpi-label">SLA ALL (DK + LK)</span>
                 <span class="kpi-icon-box kpi-icon-teal" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
               </div>
               <div id="slaKpiPct" class="kpi-value tabular-nums">-</div>
               <div id="slaKpiPctSub" class="kpi-sub">Weighted % (HIT / TOTAL)</div>
+              <div id="slaKpiPctSplit" class="sla-kpi-split tabular-nums"></div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">SLA HIT / MISS</span>
+                <span id="slaKpiHitMissLabel" class="kpi-label">SLA ALL HIT / MISS</span>
                 <span class="kpi-icon-box kpi-icon-navy" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
                 </span>
@@ -2752,18 +2851,19 @@
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">OTIF Achievement (%)</span>
+                <span id="otifKpiPctLabel" class="kpi-label">OTIF ALL (DK + LK)</span>
                 <span class="kpi-icon-box kpi-icon-blue" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </span>
               </div>
               <div id="otifKpiPct" class="kpi-value tabular-nums">-</div>
               <div id="otifKpiPctSub" class="kpi-sub">Weighted % (HIT / TOTAL)</div>
+              <div id="otifKpiPctSplit" class="sla-kpi-split tabular-nums"></div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">OTIF HIT / MISS</span>
+                <span id="otifKpiHitMissLabel" class="kpi-label">OTIF ALL HIT / MISS</span>
                 <span class="kpi-icon-box kpi-icon-orange" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </span>
@@ -2785,7 +2885,7 @@
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">Total Volume (SLA / OTIF)</span>
+                <span id="slaKpiTotalVolLabel" class="kpi-label">Total Volume (ALL)</span>
                 <span class="kpi-icon-box kpi-icon-red" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                 </span>
@@ -2799,10 +2899,15 @@
           <div class="chart-card">
             <div class="chart-header">
               <div>
-                <h2 class="card-title">Trend Pencapaian SLA (%) &amp; OTIF (%)</h2>
+                <h2 id="slaTrendTitle" class="card-title">Trend Pencapaian SLA (%) &amp; OTIF (%)</h2>
                 <div id="slaTrendSubtitle" class="card-subtitle">Performa persentase harian dari Januari s/d Desember</div>
               </div>
               <div class="sla-chart-controls">
+                <div class="segmented-tabs" id="slaChartModeTabs">
+                  <button class="seg-btn active" data-sla-mode="scope" type="button">SLA &amp; OTIF</button>
+                  <button class="seg-btn" data-sla-mode="compare_sla" type="button">SLA: ALL / DK / LK</button>
+                  <button class="seg-btn" data-sla-mode="compare_otif" type="button">OTIF: ALL / DK / LK</button>
+                </div>
                 <div class="segmented-tabs" id="slaChartGranularityTabs">
                   <button class="seg-btn active" data-sla-gran="daily" type="button">Per Tanggal</button>
                   <button class="seg-btn" data-sla-gran="monthly" type="button">Per Bulan</button>
@@ -2824,8 +2929,8 @@
             <div class="chart-card">
               <div class="chart-header">
                 <div>
-                  <h2 class="card-title">SLA: HIT vs MISS</h2>
-                  <div class="card-subtitle">Perbandingan volume HIT dan MISS mengikuti mode grafik</div>
+                  <h2 id="slaHitMissTitle" class="card-title">SLA ALL: HIT vs MISS</h2>
+                  <div class="card-subtitle">Perbandingan volume HIT dan MISS mengikuti cakupan &amp; mode grafik</div>
                 </div>
               </div>
               <div class="chart-box">
@@ -2837,8 +2942,8 @@
             <div class="chart-card">
               <div class="chart-header">
                 <div>
-                  <h2 class="card-title">OTIF: HIT vs MISS</h2>
-                  <div class="card-subtitle">Perbandingan volume HIT dan MISS mengikuti mode grafik</div>
+                  <h2 id="otifHitMissTitle" class="card-title">OTIF ALL: HIT vs MISS</h2>
+                  <div class="card-subtitle">Perbandingan volume HIT dan MISS mengikuti cakupan &amp; mode grafik</div>
                 </div>
               </div>
               <div class="chart-box">
@@ -2852,7 +2957,7 @@
           <div class="table-card">
             <div class="table-toolbar">
               <div>
-                <h2 class="card-title">Rekap Bulanan SLA &amp; OTIF (Januari – Desember)</h2>
+                <h2 id="slaMonthlyTableTitle" class="card-title">Rekap Bulanan SLA &amp; OTIF (Januari – Desember)</h2>
                 <div class="card-subtitle">Klik baris bulan untuk memfilter tabel &amp; grafik harian ke bulan tersebut</div>
               </div>
               <div class="table-toolbar-actions">
@@ -2862,22 +2967,26 @@
 
             <div class="table-scroll" style="max-height:460px">
               <table class="sla-grouped-table">
-                <thead>
+                <thead id="slaMonthlyThead">
                   <tr>
                     <th rowspan="2" style="text-align:left">BULAN</th>
                     <th rowspan="2" class="num">HARI AKTIF</th>
-                    <th colspan="4" class="sla-group-sla">SLA</th>
-                    <th colspan="4" class="sla-group-otif">OTIF</th>
+                    <th colspan="6" class="sla-group-sla">SLA ALL (DK + LK)</th>
+                    <th colspan="6" class="sla-group-otif">OTIF ALL (DK + LK)</th>
                   </tr>
                   <tr>
                     <th class="num sla-col-divider">HIT</th>
                     <th class="num">MISS</th>
                     <th class="num">TOTAL</th>
-                    <th class="num">%</th>
+                    <th class="num">% ALL</th>
+                    <th class="num sla-col-subdivider">% DK</th>
+                    <th class="num">% LK</th>
                     <th class="num sla-col-divider">HIT</th>
                     <th class="num">MISS</th>
                     <th class="num">TOTAL</th>
-                    <th class="num">%</th>
+                    <th class="num">% ALL</th>
+                    <th class="num sla-col-subdivider">% DK</th>
+                    <th class="num">% LK</th>
                   </tr>
                 </thead>
                 <tbody id="slaMonthlyTableBody"></tbody>
@@ -2890,7 +2999,7 @@
           <div class="table-card">
             <div class="table-toolbar">
               <div>
-                <h2 class="card-title">Detail SLA &amp; OTIF Per Tanggal</h2>
+                <h2 id="slaDailyTableTitle" class="card-title">Detail SLA &amp; OTIF Per Tanggal</h2>
                 <div id="slaDailyTableSubtitle" class="card-subtitle">Daftar harian lengkap Januari s/d Desember dari sheet SLA&amp;OTIF Google Sheets</div>
               </div>
               <div class="table-toolbar-actions">
@@ -2900,22 +3009,26 @@
 
             <div class="table-scroll" style="max-height:540px">
               <table class="sla-grouped-table">
-                <thead>
+                <thead id="slaDailyThead">
                   <tr>
                     <th rowspan="2" class="sortable" data-sla-sort="timestamp" style="text-align:left">TANGGAL</th>
                     <th rowspan="2" style="text-align:left">BULAN</th>
-                    <th colspan="4" class="sla-group-sla">SLA</th>
-                    <th colspan="4" class="sla-group-otif">OTIF</th>
+                    <th colspan="6" class="sla-group-sla">SLA ALL (DK + LK)</th>
+                    <th colspan="6" class="sla-group-otif">OTIF ALL (DK + LK)</th>
                   </tr>
                   <tr>
                     <th class="num sortable sla-col-divider" data-sla-sort="slaHit">HIT</th>
                     <th class="num sortable" data-sla-sort="slaMiss">MISS</th>
                     <th class="num sortable" data-sla-sort="slaTotal">TOTAL</th>
-                    <th class="num sortable" data-sla-sort="slaPct">%</th>
+                    <th class="num sortable" data-sla-sort="slaPct">% ALL</th>
+                    <th class="num sortable sla-col-subdivider" data-sla-sort="slaDkPct">% DK</th>
+                    <th class="num sortable" data-sla-sort="slaLkPct">% LK</th>
                     <th class="num sortable sla-col-divider" data-sla-sort="otifHit">HIT</th>
                     <th class="num sortable" data-sla-sort="otifMiss">MISS</th>
                     <th class="num sortable" data-sla-sort="otifTotal">TOTAL</th>
-                    <th class="num sortable" data-sla-sort="otifPct">%</th>
+                    <th class="num sortable" data-sla-sort="otifPct">% ALL</th>
+                    <th class="num sortable sla-col-subdivider" data-sla-sort="otifDkPct">% DK</th>
+                    <th class="num sortable" data-sla-sort="otifLkPct">% LK</th>
                   </tr>
                 </thead>
                 <tbody id="slaDailyTableBody"></tbody>
@@ -3542,11 +3655,14 @@
           rows: [],
           filteredRows: [],
           monthlySummary: [],
+          hasDkLk: true,
           isLoading: true,
           isRefreshing: false,
           hasLoaded: false,
           error: '',
           lastUpdated: null,
+          scope: 'ALL',
+          chartMode: 'scope',
           chartGranularity: 'daily',
           chartOnlyActive: true,
           filters: {
@@ -5838,60 +5954,154 @@
         return Number.isFinite(n) ? n : null;
       }
 
+      function parseSlaGroup(row, startIdx) {
+        if (startIdx === null || startIdx === undefined || startIdx < 0) {
+          return { hit: null, miss: null, total: null, pct: null, hasData: false };
+        }
+        const hit = parseSlaInt(row[startIdx]);
+        const miss = parseSlaInt(row[startIdx + 1]);
+        const rawTotal = parseSlaInt(row[startIdx + 2]);
+        const rawPct = parseSlaPct(row[startIdx + 3]);
+        const total = rawTotal !== null
+          ? rawTotal
+          : ((hit !== null || miss !== null) ? (hit || 0) + (miss || 0) : null);
+        const pct = (total !== null && total > 0 && hit !== null)
+          ? (hit / total) * 100
+          : (total === 0 ? null : rawPct);
+        return {
+          hit,
+          miss,
+          total,
+          pct,
+          hasData: total !== null && total > 0
+        };
+      }
+
+      function combineSlaGroups(a, b) {
+        const hasAny = (a && (a.hit !== null || a.miss !== null || a.total !== null)) ||
+          (b && (b.hit !== null || b.miss !== null || b.total !== null));
+        if (!hasAny) {
+          return { hit: null, miss: null, total: null, pct: null, hasData: false };
+        }
+        const hit = (a?.hit || 0) + (b?.hit || 0);
+        const miss = (a?.miss || 0) + (b?.miss || 0);
+        const totalA = a?.total !== null && a?.total !== undefined ? a.total : ((a?.hit || 0) + (a?.miss || 0));
+        const totalB = b?.total !== null && b?.total !== undefined ? b.total : ((b?.hit || 0) + (b?.miss || 0));
+        const total = totalA + totalB;
+        const pct = total > 0 ? (hit / total) * 100 : null;
+        return {
+          hit,
+          miss,
+          total,
+          pct,
+          hasData: total > 0
+        };
+      }
+
+      function detectSlaColumnMap(csvRows) {
+        // Auto-detect layout from header row(s)
+        const map = {
+          mode: 'legacy',
+          slaDk: null,
+          slaLk: null,
+          slaAll: null,
+          otifDk: null,
+          otifLk: null,
+          otifAll: null
+        };
+        const headerScan = [];
+        for (let r = 0; r < Math.min(4, csvRows.length); r++) {
+          if (parseSlaDate(csvRows[r]?.[0])) break;
+          headerScan.push(csvRows[r].map((c) => String(c || '').trim().toUpperCase().replace(/\s+/g, ' ')));
+        }
+        if (headerScan.length > 0) {
+          const maxCols = Math.max(...headerScan.map((h) => h.length));
+          const colLabels = [];
+          for (let c = 0; c < maxCols; c++) {
+            colLabels.push(headerScan.map((h) => h[c] || '').join(' ').trim());
+          }
+          for (let c = 1; c < colLabels.length; c++) {
+            const lbl = colLabels[c];
+            if (!lbl.includes('HIT')) continue;
+            if (lbl.includes('SLA') && /\bDK\b/.test(lbl) && map.slaDk === null) map.slaDk = c;
+            else if (lbl.includes('SLA') && /\bLK\b/.test(lbl) && map.slaLk === null) map.slaLk = c;
+            else if (lbl.includes('SLA') && /\bALL\b/.test(lbl) && map.slaAll === null) map.slaAll = c;
+            else if (lbl.includes('OTIF') && /\bDK\b/.test(lbl) && map.otifDk === null) map.otifDk = c;
+            else if (lbl.includes('OTIF') && /\bLK\b/.test(lbl) && map.otifLk === null) map.otifLk = c;
+            else if (lbl.includes('OTIF') && /\bALL\b/.test(lbl) && map.otifAll === null) map.otifAll = c;
+          }
+        }
+        if (map.slaDk !== null || map.slaLk !== null || map.otifDk !== null || map.otifLk !== null) {
+          map.mode = 'dklk';
+          return map;
+        }
+        // Fallback by column width: 17+ columns = DK/LK layout (B-E SLA DK, F-I SLA LK, J-M OTIF DK, N-Q OTIF LK)
+        const sampleWidth = csvRows.slice(0, 10).reduce((mx, row) => Math.max(mx, row ? row.length : 0), 0);
+        if (sampleWidth >= 17) {
+          return { mode: 'dklk', slaDk: 1, slaLk: 5, slaAll: null, otifDk: 9, otifLk: 13, otifAll: null };
+        }
+        return { mode: 'legacy', slaDk: null, slaLk: null, slaAll: 1, otifDk: null, otifLk: null, otifAll: 5 };
+      }
+
       function parseSlaRows(csvRows) {
-        if (!csvRows || csvRows.length === 0) return [];
+        if (!csvRows || csvRows.length === 0) return { records: [], hasDkLk: false };
+        const colMap = detectSlaColumnMap(csvRows);
+        const hasDkLk = colMap.mode === 'dklk';
         const records = [];
+
         for (let i = 0; i < csvRows.length; i++) {
           const r = csvRows[i];
           if (!r || r.length === 0) continue;
           const d = parseSlaDate(r[0]);
-          if (!d) continue; // Lewati baris judul / header (mendukung 1 baris gviz maupun 3 baris raw CSV)
+          if (!d) continue;
 
-          const rawSlaHit = parseSlaInt(r[1]);
-          const rawSlaMiss = parseSlaInt(r[2]);
-          const rawSlaTotal = parseSlaInt(r[3]);
-          const rawSlaPct = parseSlaPct(r[4]);
+          let slaDk, slaLk, slaAll, otifDk, otifLk, otifAll;
+          if (hasDkLk) {
+            slaDk = parseSlaGroup(r, colMap.slaDk);
+            slaLk = parseSlaGroup(r, colMap.slaLk);
+            slaAll = colMap.slaAll !== null ? parseSlaGroup(r, colMap.slaAll) : combineSlaGroups(slaDk, slaLk);
+            otifDk = parseSlaGroup(r, colMap.otifDk);
+            otifLk = parseSlaGroup(r, colMap.otifLk);
+            otifAll = colMap.otifAll !== null ? parseSlaGroup(r, colMap.otifAll) : combineSlaGroups(otifDk, otifLk);
+          } else {
+            slaAll = parseSlaGroup(r, colMap.slaAll);
+            otifAll = parseSlaGroup(r, colMap.otifAll);
+            slaDk = { hit: null, miss: null, total: null, pct: null, hasData: false };
+            slaLk = { hit: null, miss: null, total: null, pct: null, hasData: false };
+            otifDk = { hit: null, miss: null, total: null, pct: null, hasData: false };
+            otifLk = { hit: null, miss: null, total: null, pct: null, hasData: false };
+          }
 
-          const rawOtifHit = parseSlaInt(r[5]);
-          const rawOtifMiss = parseSlaInt(r[6]);
-          const rawOtifTotal = parseSlaInt(r[7]);
-          const rawOtifPct = parseSlaPct(r[8]);
-
-          const slaTotal = rawSlaTotal !== null
-            ? rawSlaTotal
-            : ((rawSlaHit !== null || rawSlaMiss !== null) ? (rawSlaHit || 0) + (rawSlaMiss || 0) : null);
-          const otifTotal = rawOtifTotal !== null
-            ? rawOtifTotal
-            : ((rawOtifHit !== null || rawOtifMiss !== null) ? (rawOtifHit || 0) + (rawOtifMiss || 0) : null);
-
-          const slaPct = (slaTotal !== null && slaTotal > 0 && rawSlaHit !== null)
-            ? (rawSlaHit / slaTotal) * 100
-            : (slaTotal === 0 ? null : rawSlaPct);
-          const otifPct = (otifTotal !== null && otifTotal > 0 && rawOtifHit !== null)
-            ? (rawOtifHit / otifTotal) * 100
-            : (otifTotal === 0 ? null : rawOtifPct);
-
-          const hasData = (slaTotal !== null && slaTotal > 0) || (otifTotal !== null && otifTotal > 0);
-          const hasAnyValue = rawSlaHit !== null || rawSlaMiss !== null || rawSlaTotal !== null ||
-            rawOtifHit !== null || rawOtifMiss !== null || rawOtifTotal !== null;
+          const hasData = slaAll.hasData || otifAll.hasData || slaDk.hasData || slaLk.hasData || otifDk.hasData || otifLk.hasData;
+          const hasAnyValue = [slaDk, slaLk, slaAll, otifDk, otifLk, otifAll]
+            .some((g) => g.hit !== null || g.miss !== null || g.total !== null);
 
           records.push({
             id: i,
             ...d,
-            slaHit: rawSlaHit,
-            slaMiss: rawSlaMiss,
-            slaTotal,
-            slaPct,
-            otifHit: rawOtifHit,
-            otifMiss: rawOtifMiss,
-            otifTotal,
-            otifPct,
+            slaAll, slaDk, slaLk,
+            otifAll, otifDk, otifLk,
+            // Convenient flat keys for sorting/backward reference
+            slaHit: slaAll.hit, slaMiss: slaAll.miss, slaTotal: slaAll.total, slaPct: slaAll.pct,
+            slaDkPct: slaDk.pct, slaLkPct: slaLk.pct,
+            otifHit: otifAll.hit, otifMiss: otifAll.miss, otifTotal: otifAll.total, otifPct: otifAll.pct,
+            otifDkPct: otifDk.pct, otifLkPct: otifLk.pct,
             hasData,
             hasAnyValue
           });
         }
         records.sort((a, b) => a.timestamp - b.timestamp);
-        return records;
+        return { records, hasDkLk };
+      }
+
+      function getSlaScopeMeta(scope) {
+        if (scope === 'DK') {
+          return { key: 'DK', shortLabel: 'DK', label: 'DK (Dalam Kota)', slaProp: 'slaDk', otifProp: 'otifDk' };
+        }
+        if (scope === 'LK') {
+          return { key: 'LK', shortLabel: 'LK', label: 'LK (Luar Kota)', slaProp: 'slaLk', otifProp: 'otifLk' };
+        }
+        return { key: 'ALL', shortLabel: 'ALL', label: 'ALL (DK + LK)', slaProp: 'slaAll', otifProp: 'otifAll' };
       }
 
       function slaPctBadgeClass(pct) {
@@ -5932,12 +6142,17 @@
           }
 
           const csvRows = parseCSV(text);
-          const records = parseSlaRows(csvRows);
+          const { records, hasDkLk } = parseSlaRows(csvRows);
           if (records.length === 0) {
             throw new Error('Tidak ada baris tanggal SLA & OTIF valid ditemukan. Pastikan kolom A berisi tanggal (mis. 1-Jan-2026).');
           }
 
           state.sla.rows = records;
+          state.sla.hasDkLk = hasDkLk;
+          if (!hasDkLk) {
+            state.sla.scope = 'ALL';
+            state.sla.chartMode = 'scope';
+          }
           state.sla.isLoading = false;
           state.sla.hasLoaded = true;
           state.sla.lastUpdated = new Date();
@@ -5992,6 +6207,14 @@
         if (elTo && maxDateKey) { elTo.min = minDateKey; elTo.max = maxDateKey; }
       }
 
+      function makeEmptySlaBucket() {
+        return { hit: 0, miss: 0, total: 0, pct: null };
+      }
+
+      function finalizeSlaBucket(b) {
+        return { ...b, pct: b.total > 0 ? (b.hit / b.total) * 100 : null };
+      }
+
       function computeSlaMonthlySummary(rows) {
         const monthMap = new Map();
         for (let i = 0; i < rows.length; i++) {
@@ -6002,38 +6225,166 @@
               periodLabel: r.periodLabel,
               totalDays: 0,
               activeDays: 0,
-              slaHit: 0,
-              slaMiss: 0,
-              slaTotal: 0,
-              otifHit: 0,
-              otifMiss: 0,
-              otifTotal: 0
+              slaAll: makeEmptySlaBucket(),
+              slaDk: makeEmptySlaBucket(),
+              slaLk: makeEmptySlaBucket(),
+              otifAll: makeEmptySlaBucket(),
+              otifDk: makeEmptySlaBucket(),
+              otifLk: makeEmptySlaBucket()
             });
           }
           const m = monthMap.get(r.periodKey);
           m.totalDays++;
           if (r.hasData) {
             m.activeDays++;
-            m.slaHit += r.slaHit || 0;
-            m.slaMiss += r.slaMiss || 0;
-            m.slaTotal += r.slaTotal || 0;
-            m.otifHit += r.otifHit || 0;
-            m.otifMiss += r.otifMiss || 0;
-            m.otifTotal += r.otifTotal || 0;
+            ['slaAll', 'slaDk', 'slaLk', 'otifAll', 'otifDk', 'otifLk'].forEach((k) => {
+              const g = r[k];
+              if (g) {
+                m[k].hit += g.hit || 0;
+                m[k].miss += g.miss || 0;
+                m[k].total += g.total || 0;
+              }
+            });
           }
         }
         return Array.from(monthMap.values())
           .sort((a, b) => a.periodKey.localeCompare(b.periodKey))
           .map((m) => ({
             ...m,
-            slaPct: m.slaTotal > 0 ? (m.slaHit / m.slaTotal) * 100 : null,
-            otifPct: m.otifTotal > 0 ? (m.otifHit / m.otifTotal) * 100 : null
+            slaAll: finalizeSlaBucket(m.slaAll),
+            slaDk: finalizeSlaBucket(m.slaDk),
+            slaLk: finalizeSlaBucket(m.slaLk),
+            otifAll: finalizeSlaBucket(m.otifAll),
+            otifDk: finalizeSlaBucket(m.otifDk),
+            otifLk: finalizeSlaBucket(m.otifLk)
           }));
+      }
+
+      function aggregateSlaRows(rows) {
+        let activeDays = 0;
+        const agg = {
+          slaAll: makeEmptySlaBucket(),
+          slaDk: makeEmptySlaBucket(),
+          slaLk: makeEmptySlaBucket(),
+          otifAll: makeEmptySlaBucket(),
+          otifDk: makeEmptySlaBucket(),
+          otifLk: makeEmptySlaBucket()
+        };
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (r.hasData) {
+            activeDays++;
+            ['slaAll', 'slaDk', 'slaLk', 'otifAll', 'otifDk', 'otifLk'].forEach((k) => {
+              const g = r[k];
+              if (g) {
+                agg[k].hit += g.hit || 0;
+                agg[k].miss += g.miss || 0;
+                agg[k].total += g.total || 0;
+              }
+            });
+          }
+        }
+        return {
+          activeDays,
+          slaAll: finalizeSlaBucket(agg.slaAll),
+          slaDk: finalizeSlaBucket(agg.slaDk),
+          slaLk: finalizeSlaBucket(agg.slaLk),
+          otifAll: finalizeSlaBucket(agg.otifAll),
+          otifDk: finalizeSlaBucket(agg.otifDk),
+          otifLk: finalizeSlaBucket(agg.otifLk)
+        };
+      }
+
+      function getSlaSortValue(row, sortKey, scopeMeta) {
+        if (sortKey === 'timestamp') return row.timestamp;
+        if (sortKey === 'slaHit') return row[scopeMeta.slaProp]?.hit ?? null;
+        if (sortKey === 'slaMiss') return row[scopeMeta.slaProp]?.miss ?? null;
+        if (sortKey === 'slaTotal') return row[scopeMeta.slaProp]?.total ?? null;
+        if (sortKey === 'slaPct') return row[scopeMeta.slaProp]?.pct ?? null;
+        if (sortKey === 'slaDkPct') return row.slaDk?.pct ?? null;
+        if (sortKey === 'slaLkPct') return row.slaLk?.pct ?? null;
+        if (sortKey === 'otifHit') return row[scopeMeta.otifProp]?.hit ?? null;
+        if (sortKey === 'otifMiss') return row[scopeMeta.otifProp]?.miss ?? null;
+        if (sortKey === 'otifTotal') return row[scopeMeta.otifProp]?.total ?? null;
+        if (sortKey === 'otifPct') return row[scopeMeta.otifProp]?.pct ?? null;
+        if (sortKey === 'otifDkPct') return row.otifDk?.pct ?? null;
+        if (sortKey === 'otifLkPct') return row.otifLk?.pct ?? null;
+        return row[sortKey] ?? null;
+      }
+
+      function renderSlaTableHeader(scopeMeta, isDaily, hasDkLk) {
+        const showCompare = scopeMeta.key === 'ALL' && hasDkLk;
+        const slaClass = scopeMeta.key === 'DK' ? 'sla-group-dk' : (scopeMeta.key === 'LK' ? 'sla-group-lk' : 'sla-group-sla');
+        const otifClass = 'sla-group-otif';
+        const slaTitle = `SLA ${scopeMeta.label}`;
+        const otifTitle = `OTIF ${scopeMeta.label}`;
+        const pctHeader = showCompare ? '% ALL' : '%';
+        const spanCount = showCompare ? 6 : 4;
+
+        const sortArrow = (key) => {
+          if (!isDaily || state.sla.sortKey !== key) return '';
+          return state.sla.sortDir === 'asc' ? ' ▲' : ' ▼';
+        };
+        const thAttr = (key, extraClass = '') => isDaily
+          ? `class="num sortable ${extraClass}" data-sla-sort="${key}"`
+          : `class="num ${extraClass}"`;
+
+        const firstCol = isDaily
+          ? `<th rowspan="2" class="sortable" data-sla-sort="timestamp" style="text-align:left">TANGGAL${sortArrow('timestamp')}</th>
+             <th rowspan="2" style="text-align:left">BULAN</th>`
+          : `<th rowspan="2" style="text-align:left">BULAN</th>
+             <th rowspan="2" class="num">HARI AKTIF</th>`;
+
+        return `
+          <tr>
+            ${firstCol}
+            <th colspan="${spanCount}" class="${slaClass}">${escapeHtml(slaTitle)}</th>
+            <th colspan="${spanCount}" class="${otifClass}">${escapeHtml(otifTitle)}</th>
+          </tr>
+          <tr>
+            <th ${thAttr('slaHit', 'sla-col-divider')}>HIT${sortArrow('slaHit')}</th>
+            <th ${thAttr('slaMiss')}>MISS${sortArrow('slaMiss')}</th>
+            <th ${thAttr('slaTotal')}>TOTAL${sortArrow('slaTotal')}</th>
+            <th ${thAttr('slaPct')}>${pctHeader}${sortArrow('slaPct')}</th>
+            ${showCompare ? `
+              <th ${thAttr('slaDkPct', 'sla-col-subdivider')}>% DK${sortArrow('slaDkPct')}</th>
+              <th ${thAttr('slaLkPct')}>% LK${sortArrow('slaLkPct')}</th>
+            ` : ''}
+            <th ${thAttr('otifHit', 'sla-col-divider')}>HIT${sortArrow('otifHit')}</th>
+            <th ${thAttr('otifMiss')}>MISS${sortArrow('otifMiss')}</th>
+            <th ${thAttr('otifTotal')}>TOTAL${sortArrow('otifTotal')}</th>
+            <th ${thAttr('otifPct')}>${pctHeader}${sortArrow('otifPct')}</th>
+            ${showCompare ? `
+              <th ${thAttr('otifDkPct', 'sla-col-subdivider')}>% DK${sortArrow('otifDkPct')}</th>
+              <th ${thAttr('otifLkPct')}>% LK${sortArrow('otifLkPct')}</th>
+            ` : ''}
+          </tr>
+        `;
       }
 
       function renderSlaPage() {
         const loadingEl = document.getElementById('slaLoadingState');
         if (loadingEl) loadingEl.classList.toggle('visible', state.sla.isLoading && state.sla.rows.length === 0);
+
+        const hasDkLk = state.sla.hasDkLk;
+        const scopeMeta = getSlaScopeMeta(hasDkLk ? state.sla.scope : 'ALL');
+        const showCompare = scopeMeta.key === 'ALL' && hasDkLk;
+
+        // Sync scope & mode tab active states
+        document.querySelectorAll('#slaScopeTabs .seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.slaScope === scopeMeta.key);
+          b.disabled = !hasDkLk && b.dataset.slaScope !== 'ALL';
+        });
+        document.querySelectorAll('#slaChartModeTabs .seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.slaMode === state.sla.chartMode);
+          b.disabled = !hasDkLk && b.dataset.slaMode !== 'scope';
+        });
+        const scopeNoteEl = document.getElementById('slaScopeNote');
+        if (scopeNoteEl) {
+          scopeNoteEl.textContent = hasDkLk
+            ? 'Sumber: sheet SLA&OTIF — kolom DK & LK terbaca otomatis; ALL dihitung gabungan DK + LK'
+            : 'Sumber: sheet SLA&OTIF (format agregat tanpa pemisahan kolom DK/LK)';
+        }
 
         const f = state.sla.filters;
         const q = f.search.trim().toLowerCase();
@@ -6042,8 +6393,11 @@
           if (f.periode !== 'ALL' && r.periodKey !== f.periode) return false;
           if (f.dateFrom && r.dateKey < f.dateFrom) return false;
           if (f.dateTo && r.dateKey > f.dateTo) return false;
-          if (f.status === 'ACTIVE' && !r.hasData) return false;
-          if (f.status === 'EMPTY' && r.hasData) return false;
+          const rowActive = scopeMeta.key === 'ALL'
+            ? r.hasData
+            : ((r[scopeMeta.slaProp]?.hasData) || (r[scopeMeta.otifProp]?.hasData));
+          if (f.status === 'ACTIVE' && !rowActive) return false;
+          if (f.status === 'EMPTY' && rowActive) return false;
           if (q) {
             const hay = `${r.raw} ${r.dateLabel} ${r.periodLabel} ${r.dateKey}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -6055,183 +6409,300 @@
         const allMonthly = computeSlaMonthlySummary(state.sla.rows);
         state.sla.monthlySummary = allMonthly;
 
-        // Totals on filtered rows
-        let activeDays = 0;
-        let slaHit = 0, slaMiss = 0, slaTotal = 0;
-        let otifHit = 0, otifMiss = 0, otifTotal = 0;
-        for (let i = 0; i < filtered.length; i++) {
-          const r = filtered[i];
-          if (r.hasData) {
-            activeDays++;
-            slaHit += r.slaHit || 0;
-            slaMiss += r.slaMiss || 0;
-            slaTotal += r.slaTotal || 0;
-            otifHit += r.otifHit || 0;
-            otifMiss += r.otifMiss || 0;
-            otifTotal += r.otifTotal || 0;
-          }
-        }
-        const slaPct = slaTotal > 0 ? (slaHit / slaTotal) * 100 : null;
-        const otifPct = otifTotal > 0 ? (otifHit / otifTotal) * 100 : null;
+        // Totals on filtered rows across ALL, DK, LK
+        const totals = aggregateSlaRows(filtered);
+        const slaTot = totals[scopeMeta.slaProp];
+        const otifTot = totals[scopeMeta.otifProp];
+        const activeDays = scopeMeta.key === 'ALL'
+          ? totals.activeDays
+          : filtered.filter((r) => r[scopeMeta.slaProp]?.hasData || r[scopeMeta.otifProp]?.hasData).length;
 
         // Update Summary Text
         const summaryEl = document.getElementById('slaFilterSummary');
         if (summaryEl) {
-          summaryEl.innerHTML = `<span class="filter-summary-text tabular-nums">${fmtInt(filtered.length)} dari ${fmtInt(state.sla.rows.length)} hari (${fmtInt(activeDays)} hari terisi data aktual)</span>`;
+          summaryEl.innerHTML = `<span class="filter-summary-text tabular-nums">Cakupan <strong>${escapeHtml(scopeMeta.label)}</strong> · ${fmtInt(filtered.length)} dari ${fmtInt(state.sla.rows.length)} hari (${fmtInt(activeDays)} hari terisi data aktual)</span>`;
         }
 
         // Update KPIs
-        document.getElementById('slaKpiPct').textContent = formatSlaPct(slaPct);
-        document.getElementById('slaKpiPctSub').textContent = slaTotal > 0
-          ? `${fmtInt(slaHit)} HIT dari ${fmtInt(slaTotal)} total`
-          : 'Belum ada data SLA terisi pada filter';
+        document.getElementById('slaKpiPctLabel').textContent = `SLA ${scopeMeta.label}`;
+        document.getElementById('slaKpiHitMissLabel').textContent = `SLA ${scopeMeta.shortLabel} HIT / MISS`;
+        document.getElementById('otifKpiPctLabel').textContent = `OTIF ${scopeMeta.label}`;
+        document.getElementById('otifKpiHitMissLabel').textContent = `OTIF ${scopeMeta.shortLabel} HIT / MISS`;
+        document.getElementById('slaKpiTotalVolLabel').textContent = `Total Volume (${scopeMeta.shortLabel})`;
 
-        document.getElementById('slaKpiHitMiss').innerHTML = slaTotal > 0
-          ? `<span class="dk-text">${fmtInt(slaHit)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span style="color:var(--accent-red)">${fmtInt(slaMiss)}</span>`
+        document.getElementById('slaKpiPct').textContent = formatSlaPct(slaTot.pct);
+        document.getElementById('slaKpiPctSub').textContent = slaTot.total > 0
+          ? `${fmtInt(slaTot.hit)} HIT dari ${fmtInt(slaTot.total)} total`
+          : `Belum ada data SLA ${scopeMeta.shortLabel} terisi pada filter`;
+
+        const slaSplitEl = document.getElementById('slaKpiPctSplit');
+        if (slaSplitEl) {
+          slaSplitEl.innerHTML = hasDkLk
+            ? `<span class="sla-pill-dk">DK: ${formatSlaPct(totals.slaDk.pct)}</span>
+               <span class="sla-pill-lk">LK: ${formatSlaPct(totals.slaLk.pct)}</span>`
+            : '';
+        }
+
+        document.getElementById('slaKpiHitMiss').innerHTML = slaTot.total > 0
+          ? `<span class="dk-text">${fmtInt(slaTot.hit)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span style="color:var(--accent-red)">${fmtInt(slaTot.miss)}</span>`
           : '-';
-        document.getElementById('slaKpiHitMissSub').textContent = slaTotal > 0
-          ? `Miss Rate: ${fmtDec((slaMiss / slaTotal) * 100, 2)}%`
-          : 'Total SLA: 0';
+        document.getElementById('slaKpiHitMissSub').textContent = slaTot.total > 0
+          ? `Miss Rate: ${fmtDec((slaTot.miss / slaTot.total) * 100, 2)}%`
+          : `Total SLA ${scopeMeta.shortLabel}: 0`;
 
-        document.getElementById('otifKpiPct').textContent = formatSlaPct(otifPct);
-        document.getElementById('otifKpiPctSub').textContent = otifTotal > 0
-          ? `${fmtInt(otifHit)} HIT dari ${fmtInt(otifTotal)} total`
-          : 'Belum ada data OTIF terisi pada filter';
+        document.getElementById('otifKpiPct').textContent = formatSlaPct(otifTot.pct);
+        document.getElementById('otifKpiPctSub').textContent = otifTot.total > 0
+          ? `${fmtInt(otifTot.hit)} HIT dari ${fmtInt(otifTot.total)} total`
+          : `Belum ada data OTIF ${scopeMeta.shortLabel} terisi pada filter`;
 
-        document.getElementById('otifKpiHitMiss').innerHTML = otifTotal > 0
-          ? `<span class="dk-text">${fmtInt(otifHit)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span style="color:var(--accent-red)">${fmtInt(otifMiss)}</span>`
+        const otifSplitEl = document.getElementById('otifKpiPctSplit');
+        if (otifSplitEl) {
+          otifSplitEl.innerHTML = hasDkLk
+            ? `<span class="sla-pill-dk">DK: ${formatSlaPct(totals.otifDk.pct)}</span>
+               <span class="sla-pill-lk">LK: ${formatSlaPct(totals.otifLk.pct)}</span>`
+            : '';
+        }
+
+        document.getElementById('otifKpiHitMiss').innerHTML = otifTot.total > 0
+          ? `<span class="dk-text">${fmtInt(otifTot.hit)}</span> <span style="color:var(--text-muted);font-weight:400">/</span> <span style="color:var(--accent-red)">${fmtInt(otifTot.miss)}</span>`
           : '-';
-        document.getElementById('otifKpiHitMissSub').textContent = otifTotal > 0
-          ? `Miss Rate: ${fmtDec((otifMiss / otifTotal) * 100, 2)}%`
-          : 'Total OTIF: 0';
+        document.getElementById('otifKpiHitMissSub').textContent = otifTot.total > 0
+          ? `Miss Rate: ${fmtDec((otifTot.miss / otifTot.total) * 100, 2)}%`
+          : `Total OTIF ${scopeMeta.shortLabel}: 0`;
 
         document.getElementById('slaKpiActiveDays').textContent = `${fmtInt(activeDays)} / ${fmtInt(filtered.length)} hari`;
         const activePct = filtered.length > 0 ? (activeDays / filtered.length) * 100 : 0;
         document.getElementById('slaKpiActiveDaysSub').textContent = `${fmtPct(activePct)} tanggal dalam filter sudah memiliki data`;
 
-        const mainVol = slaTotal || otifTotal;
+        const mainVol = slaTot.total || otifTot.total;
         const avgDaily = activeDays > 0 ? mainVol / activeDays : 0;
         document.getElementById('slaKpiTotalVol').textContent = fmtInt(mainVol);
         document.getElementById('slaKpiTotalVolSub').textContent = activeDays > 0
-          ? `Rata-rata ${fmtInt(Math.round(avgDaily))} / hari aktif`
+          ? (scopeMeta.key === 'ALL' && hasDkLk
+            ? `DK ${fmtInt(totals.slaDk.total)} · LK ${fmtInt(totals.slaLk.total)}`
+            : `Rata-rata ${fmtInt(Math.round(avgDaily))} / hari aktif`)
           : 'Menunggu data harian terisi';
 
         // Charts
         const gran = state.sla.chartGranularity;
         const onlyActive = state.sla.chartOnlyActive;
+        const chartMode = hasDkLk ? state.sla.chartMode : 'scope';
         const monthlyFiltered = computeSlaMonthlySummary(filtered);
+        const pctOrNull = (val) => (val !== null && val !== undefined && Number.isFinite(val)) ? Number(val.toFixed(2)) : null;
+
         let chartSeries = [];
         if (gran === 'monthly') {
           chartSeries = (onlyActive ? monthlyFiltered.filter((m) => m.activeDays > 0) : monthlyFiltered).map((m) => ({
             label: m.periodLabel,
-            slaHit: m.activeDays > 0 ? m.slaHit : null,
-            slaMiss: m.activeDays > 0 ? m.slaMiss : null,
-            slaTotal: m.activeDays > 0 ? m.slaTotal : null,
-            slaPct: m.slaPct !== null ? Number(m.slaPct.toFixed(2)) : null,
-            otifHit: m.activeDays > 0 ? m.otifHit : null,
-            otifMiss: m.activeDays > 0 ? m.otifMiss : null,
-            otifTotal: m.activeDays > 0 ? m.otifTotal : null,
-            otifPct: m.otifPct !== null ? Number(m.otifPct.toFixed(2)) : null
+            fullLabel: m.periodLabel,
+            active: m.activeDays > 0,
+            slaAll: m.slaAll, slaDk: m.slaDk, slaLk: m.slaLk,
+            otifAll: m.otifAll, otifDk: m.otifDk, otifLk: m.otifLk
           }));
         } else {
           chartSeries = (onlyActive ? filtered.filter((r) => r.hasData) : filtered).map((r) => ({
             label: r.shortDate,
             fullLabel: r.dateLabel,
-            slaHit: r.hasData ? (r.slaHit || 0) : null,
-            slaMiss: r.hasData ? (r.slaMiss || 0) : null,
-            slaTotal: r.hasData ? (r.slaTotal || 0) : null,
-            slaPct: r.slaPct !== null ? Number(r.slaPct.toFixed(2)) : null,
-            otifHit: r.hasData ? (r.otifHit || 0) : null,
-            otifMiss: r.hasData ? (r.otifMiss || 0) : null,
-            otifTotal: r.hasData ? (r.otifTotal || 0) : null,
-            otifPct: r.otifPct !== null ? Number(r.otifPct.toFixed(2)) : null
+            active: r.hasData,
+            slaAll: r.slaAll, slaDk: r.slaDk, slaLk: r.slaLk,
+            otifAll: r.otifAll, otifDk: r.otifDk, otifLk: r.otifLk
           }));
         }
 
-        const hasChartData = chartSeries.some((p) => p.slaPct !== null || p.otifPct !== null || (p.slaTotal || 0) > 0 || (p.otifTotal || 0) > 0);
-        document.getElementById('slaTrendSubtitle').textContent = gran === 'monthly'
-          ? 'Rekap persentase SLA & OTIF bulanan (Januari – Desember)'
-          : `Performa persentase harian (${onlyActive ? 'tanggal terisi saja' : 'seluruh tanggal filter'})`;
+        const hasChartData = chartSeries.some((p) =>
+          p.slaAll.pct !== null || p.otifAll.pct !== null || p.slaAll.total > 0 || p.otifAll.total > 0
+        );
 
-        upsertChart('slaTrend', 'chartSlaTrend', 'emptyChartSlaTrend', hasChartData, (t) => ({
-          type: 'line',
-          data: {
-            labels: chartSeries.map((p) => p.label),
-            datasets: [
+        const trendTitleEl = document.getElementById('slaTrendTitle');
+        const trendSubEl = document.getElementById('slaTrendSubtitle');
+        if (chartMode === 'compare_sla') {
+          trendTitleEl.textContent = 'Perbandingan Trend SLA: ALL vs DK vs LK (%)';
+          trendSubEl.textContent = gran === 'monthly'
+            ? 'Rekap perbandingan SLA bulanan (Dalam Kota, Luar Kota, dan Gabungan)'
+            : `Perbandingan SLA harian (${onlyActive ? 'tanggal terisi saja' : 'seluruh tanggal filter'})`;
+        } else if (chartMode === 'compare_otif') {
+          trendTitleEl.textContent = 'Perbandingan Trend OTIF: ALL vs DK vs LK (%)';
+          trendSubEl.textContent = gran === 'monthly'
+            ? 'Rekap perbandingan OTIF bulanan (Dalam Kota, Luar Kota, dan Gabungan)'
+            : `Perbandingan OTIF harian (${onlyActive ? 'tanggal terisi saja' : 'seluruh tanggal filter'})`;
+        } else {
+          trendTitleEl.textContent = `Trend Pencapaian SLA & OTIF — ${scopeMeta.label}`;
+          trendSubEl.textContent = gran === 'monthly'
+            ? `Rekap persentase SLA & OTIF ${scopeMeta.shortLabel} bulanan (Januari – Desember)`
+            : `Performa persentase ${scopeMeta.shortLabel} harian (${onlyActive ? 'tanggal terisi saja' : 'seluruh tanggal filter'})`;
+        }
+
+        document.getElementById('slaHitMissTitle').textContent = `SLA ${scopeMeta.shortLabel}: HIT vs MISS`;
+        document.getElementById('otifHitMissTitle').textContent = `OTIF ${scopeMeta.shortLabel}: HIT vs MISS`;
+
+        const ptRadius = chartSeries.length > 45 ? 1.5 : 4;
+
+        upsertChart('slaTrend', 'chartSlaTrend', 'emptyChartSlaTrend', hasChartData, (t) => {
+          let datasets = [];
+          if (chartMode === 'compare_sla') {
+            datasets = [
               {
-                label: 'SLA (%)',
-                data: chartSeries.map((p) => p.slaPct),
+                label: 'SLA ALL (DK+LK) %',
+                data: chartSeries.map((p) => pctOrNull(p.slaAll.pct)),
+                borderColor: t.navy,
+                backgroundColor: 'rgba(15, 41, 66, 0.08)',
+                borderWidth: 2.5,
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'slaAll'
+              },
+              {
+                label: 'SLA DK (Dalam Kota) %',
+                data: chartSeries.map((p) => pctOrNull(p.slaDk.pct)),
+                borderColor: t.orange,
+                backgroundColor: 'rgba(234, 88, 12, 0.08)',
+                borderWidth: 2,
+                borderDash: [5, 3],
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'slaDk'
+              },
+              {
+                label: 'SLA LK (Luar Kota) %',
+                data: chartSeries.map((p) => pctOrNull(p.slaLk.pct)),
+                borderColor: t.teal,
+                backgroundColor: 'rgba(13, 148, 136, 0.08)',
+                borderWidth: 2,
+                borderDash: [2, 2],
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'slaLk'
+              }
+            ];
+          } else if (chartMode === 'compare_otif') {
+            datasets = [
+              {
+                label: 'OTIF ALL (DK+LK) %',
+                data: chartSeries.map((p) => pctOrNull(p.otifAll.pct)),
+                borderColor: t.blue,
+                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                borderWidth: 2.5,
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'otifAll'
+              },
+              {
+                label: 'OTIF DK (Dalam Kota) %',
+                data: chartSeries.map((p) => pctOrNull(p.otifDk.pct)),
+                borderColor: t.orange,
+                backgroundColor: 'rgba(234, 88, 12, 0.08)',
+                borderWidth: 2,
+                borderDash: [5, 3],
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'otifDk'
+              },
+              {
+                label: 'OTIF LK (Luar Kota) %',
+                data: chartSeries.map((p) => pctOrNull(p.otifLk.pct)),
+                borderColor: t.teal,
+                backgroundColor: 'rgba(13, 148, 136, 0.08)',
+                borderWidth: 2,
+                borderDash: [2, 2],
+                fill: false,
+                tension: 0.25,
+                spanGaps: false,
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: 'otifLk'
+              }
+            ];
+          } else {
+            datasets = [
+              {
+                label: `SLA ${scopeMeta.shortLabel} (%)`,
+                data: chartSeries.map((p) => pctOrNull(p[scopeMeta.slaProp].pct)),
                 borderColor: t.teal,
                 backgroundColor: 'rgba(13, 148, 136, 0.12)',
                 fill: true,
                 tension: 0.25,
                 spanGaps: false,
-                pointRadius: chartSeries.length > 45 ? 1.5 : 4,
-                pointHoverRadius: 6
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: scopeMeta.slaProp
               },
               {
-                label: 'OTIF (%)',
-                data: chartSeries.map((p) => p.otifPct),
+                label: `OTIF ${scopeMeta.shortLabel} (%)`,
+                data: chartSeries.map((p) => pctOrNull(p[scopeMeta.otifProp].pct)),
                 borderColor: t.blue,
                 backgroundColor: 'rgba(37, 99, 235, 0.08)',
                 fill: true,
                 tension: 0.25,
                 spanGaps: false,
-                pointRadius: chartSeries.length > 45 ? 1.5 : 4,
-                pointHoverRadius: 6
+                pointRadius: ptRadius,
+                pointHoverRadius: 6,
+                _metaKey: scopeMeta.otifProp
               }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: t.text, usePointStyle: true } },
-              tooltip: {
-                backgroundColor: t.tooltipBg,
-                callbacks: {
-                  title: (items) => {
-                    const p = chartSeries[items[0].dataIndex];
-                    return p.fullLabel || p.label;
-                  },
-                  label: (ctx) => {
-                    const p = chartSeries[ctx.dataIndex];
-                    if (ctx.datasetIndex === 0) {
-                      return p.slaPct !== null
-                        ? ` SLA: ${fmtDec(p.slaPct, 2)}% (HIT ${fmtInt(p.slaHit || 0)} / Total ${fmtInt(p.slaTotal || 0)})`
-                        : ' SLA: Belum ada data';
+            ];
+          }
+
+          return {
+            type: 'line',
+            data: { labels: chartSeries.map((p) => p.label), datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { labels: { color: t.text, usePointStyle: true } },
+                tooltip: {
+                  backgroundColor: t.tooltipBg,
+                  callbacks: {
+                    title: (items) => chartSeries[items[0].dataIndex].fullLabel || chartSeries[items[0].dataIndex].label,
+                    label: (ctx) => {
+                      const p = chartSeries[ctx.dataIndex];
+                      const g = p[ctx.dataset._metaKey];
+                      return g && g.pct !== null
+                        ? ` ${ctx.dataset.label}: ${fmtDec(g.pct, 2)}% (HIT ${fmtInt(g.hit || 0)} / Total ${fmtInt(g.total || 0)})`
+                        : ` ${ctx.dataset.label}: Belum ada data`;
                     }
-                    return p.otifPct !== null
-                      ? ` OTIF: ${fmtDec(p.otifPct, 2)}% (HIT ${fmtInt(p.otifHit || 0)} / Total ${fmtInt(p.otifTotal || 0)})`
-                      : ' OTIF: Belum ada data';
                   }
                 }
-              }
-            },
-            scales: {
-              x: {
-                grid: { display: false },
-                ticks: { color: t.muted, maxRotation: 45, autoSkip: true, maxTicksLimit: 24, font: { size: 11 } }
               },
-              y: {
-                min: 0,
-                max: 100,
-                grid: { color: t.grid },
-                ticks: { color: t.muted, callback: (v) => `${v}%` },
-                title: { display: true, text: 'Persentase (%)', color: t.text }
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: t.muted, maxRotation: 45, autoSkip: true, maxTicksLimit: 24, font: { size: 11 } }
+                },
+                y: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: t.grid },
+                  ticks: { color: t.muted, callback: (v) => `${v}%` },
+                  title: { display: true, text: 'Persentase (%)', color: t.text }
+                }
               }
             }
-          }
-        }));
+          };
+        });
 
         upsertChart('slaHitMiss', 'chartSlaHitMiss', 'emptyChartSlaHitMiss', hasChartData, (t) => ({
           type: 'bar',
           data: {
             labels: chartSeries.map((p) => p.label),
             datasets: [
-              { label: 'SLA HIT', data: chartSeries.map((p) => p.slaHit), backgroundColor: t.teal, borderRadius: 3 },
-              { label: 'SLA MISS', data: chartSeries.map((p) => p.slaMiss), backgroundColor: t.red, borderRadius: 3 }
+              { label: `SLA ${scopeMeta.shortLabel} HIT`, data: chartSeries.map((p) => p.active ? (p[scopeMeta.slaProp].hit ?? 0) : null), backgroundColor: t.teal, borderRadius: 3 },
+              { label: `SLA ${scopeMeta.shortLabel} MISS`, data: chartSeries.map((p) => p.active ? (p[scopeMeta.slaProp].miss ?? 0) : null), backgroundColor: t.red, borderRadius: 3 }
             ]
           },
           options: {
@@ -6259,8 +6730,8 @@
           data: {
             labels: chartSeries.map((p) => p.label),
             datasets: [
-              { label: 'OTIF HIT', data: chartSeries.map((p) => p.otifHit), backgroundColor: t.blue, borderRadius: 3 },
-              { label: 'OTIF MISS', data: chartSeries.map((p) => p.otifMiss), backgroundColor: t.orange, borderRadius: 3 }
+              { label: `OTIF ${scopeMeta.shortLabel} HIT`, data: chartSeries.map((p) => p.active ? (p[scopeMeta.otifProp].hit ?? 0) : null), backgroundColor: t.blue, borderRadius: 3 },
+              { label: `OTIF ${scopeMeta.shortLabel} MISS`, data: chartSeries.map((p) => p.active ? (p[scopeMeta.otifProp].miss ?? 0) : null), backgroundColor: t.orange, borderRadius: 3 }
             ]
           },
           options: {
@@ -6284,45 +6755,80 @@
         }));
 
         // Monthly Summary Table (all 12 months)
+        const mHead = document.getElementById('slaMonthlyThead');
         const mBody = document.getElementById('slaMonthlyTableBody');
         const mFoot = document.getElementById('slaMonthlyTableFoot');
+        document.getElementById('slaMonthlyTableTitle').textContent = `Rekap Bulanan SLA & OTIF — ${scopeMeta.label}`;
+        if (mHead) mHead.innerHTML = renderSlaTableHeader(scopeMeta, false, hasDkLk);
+
+        const colSpanTotal = showCompare ? 14 : 10;
         if (allMonthly.length === 0) {
-          mBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted)">Belum ada data SLA &amp; OTIF yang termuat</td></tr>';
+          mBody.innerHTML = `<tr><td colspan="${colSpanTotal}" style="text-align:center;padding:24px;color:var(--text-muted)">Belum ada data SLA &amp; OTIF yang termuat</td></tr>`;
           mFoot.innerHTML = '';
         } else {
-          let totActive = 0, totSH = 0, totSM = 0, totST = 0, totOH = 0, totOM = 0, totOT = 0;
+          const grandTotals = {
+            active: 0,
+            slaAll: makeEmptySlaBucket(), slaDk: makeEmptySlaBucket(), slaLk: makeEmptySlaBucket(),
+            otifAll: makeEmptySlaBucket(), otifDk: makeEmptySlaBucket(), otifLk: makeEmptySlaBucket()
+          };
           mBody.innerHTML = allMonthly.map((m) => {
-            totActive += m.activeDays;
-            totSH += m.slaHit; totSM += m.slaMiss; totST += m.slaTotal;
-            totOH += m.otifHit; totOM += m.otifMiss; totOT += m.otifTotal;
+            grandTotals.active += m.activeDays;
+            ['slaAll', 'slaDk', 'slaLk', 'otifAll', 'otifDk', 'otifLk'].forEach((k) => {
+              grandTotals[k].hit += m[k].hit;
+              grandTotals[k].miss += m[k].miss;
+              grandTotals[k].total += m[k].total;
+            });
+            const sG = m[scopeMeta.slaProp];
+            const oG = m[scopeMeta.otifProp];
             const isSel = f.periode === m.periodKey;
             const rowCls = ['clickable-row', m.activeDays === 0 ? 'sla-row-empty' : '', isSel ? 'sla-row-selected' : ''].filter(Boolean).join(' ');
             return `<tr class="${rowCls}" data-sla-month="${escapeHtml(m.periodKey)}">
               <td><strong>${escapeHtml(m.periodLabel)}</strong></td>
               <td class="num">${fmtInt(m.activeDays)} / ${fmtInt(m.totalDays)}</td>
-              <td class="num sla-col-divider">${m.activeDays > 0 ? fmtInt(m.slaHit) : '-'}</td>
-              <td class="num">${m.activeDays > 0 ? fmtInt(m.slaMiss) : '-'}</td>
-              <td class="num">${m.activeDays > 0 ? fmtInt(m.slaTotal) : '-'}</td>
-              <td class="num">${m.slaPct !== null ? `<span class="badge ${slaPctBadgeClass(m.slaPct)}">${formatSlaPct(m.slaPct)}</span>` : '-'}</td>
-              <td class="num sla-col-divider">${m.activeDays > 0 ? fmtInt(m.otifHit) : '-'}</td>
-              <td class="num">${m.activeDays > 0 ? fmtInt(m.otifMiss) : '-'}</td>
-              <td class="num">${m.activeDays > 0 ? fmtInt(m.otifTotal) : '-'}</td>
-              <td class="num">${m.otifPct !== null ? `<span class="badge ${slaPctBadgeClass(m.otifPct)}">${formatSlaPct(m.otifPct)}</span>` : '-'}</td>
+              <td class="num sla-col-divider">${m.activeDays > 0 ? fmtInt(sG.hit) : '-'}</td>
+              <td class="num">${m.activeDays > 0 ? fmtInt(sG.miss) : '-'}</td>
+              <td class="num">${m.activeDays > 0 ? fmtInt(sG.total) : '-'}</td>
+              <td class="num">${sG.pct !== null ? `<span class="badge ${slaPctBadgeClass(sG.pct)}">${formatSlaPct(sG.pct)}</span>` : '-'}</td>
+              ${showCompare ? `
+                <td class="num sla-col-subdivider">${m.slaDk.pct !== null ? formatSlaPct(m.slaDk.pct) : '-'}</td>
+                <td class="num">${m.slaLk.pct !== null ? formatSlaPct(m.slaLk.pct) : '-'}</td>
+              ` : ''}
+              <td class="num sla-col-divider">${m.activeDays > 0 ? fmtInt(oG.hit) : '-'}</td>
+              <td class="num">${m.activeDays > 0 ? fmtInt(oG.miss) : '-'}</td>
+              <td class="num">${m.activeDays > 0 ? fmtInt(oG.total) : '-'}</td>
+              <td class="num">${oG.pct !== null ? `<span class="badge ${slaPctBadgeClass(oG.pct)}">${formatSlaPct(oG.pct)}</span>` : '-'}</td>
+              ${showCompare ? `
+                <td class="num sla-col-subdivider">${m.otifDk.pct !== null ? formatSlaPct(m.otifDk.pct) : '-'}</td>
+                <td class="num">${m.otifLk.pct !== null ? formatSlaPct(m.otifLk.pct) : '-'}</td>
+              ` : ''}
             </tr>`;
           }).join('');
-          const grandSlaPct = totST > 0 ? (totSH / totST) * 100 : null;
-          const grandOtifPct = totOT > 0 ? (totOH / totOT) * 100 : null;
+
+          const gSla = finalizeSlaBucket(grandTotals[scopeMeta.slaProp]);
+          const gOtif = finalizeSlaBucket(grandTotals[scopeMeta.otifProp]);
+          const gSlaDk = finalizeSlaBucket(grandTotals.slaDk);
+          const gSlaLk = finalizeSlaBucket(grandTotals.slaLk);
+          const gOtifDk = finalizeSlaBucket(grandTotals.otifDk);
+          const gOtifLk = finalizeSlaBucket(grandTotals.otifLk);
           mFoot.innerHTML = `<tr>
             <td>TOTAL (Jan–Des)</td>
-            <td class="num">${fmtInt(totActive)} hari</td>
-            <td class="num sla-col-divider">${fmtInt(totSH)}</td>
-            <td class="num">${fmtInt(totSM)}</td>
-            <td class="num">${fmtInt(totST)}</td>
-            <td class="num">${formatSlaPct(grandSlaPct)}</td>
-            <td class="num sla-col-divider">${fmtInt(totOH)}</td>
-            <td class="num">${fmtInt(totOM)}</td>
-            <td class="num">${fmtInt(totOT)}</td>
-            <td class="num">${formatSlaPct(grandOtifPct)}</td>
+            <td class="num">${fmtInt(grandTotals.active)} hari</td>
+            <td class="num sla-col-divider">${fmtInt(gSla.hit)}</td>
+            <td class="num">${fmtInt(gSla.miss)}</td>
+            <td class="num">${fmtInt(gSla.total)}</td>
+            <td class="num">${formatSlaPct(gSla.pct)}</td>
+            ${showCompare ? `
+              <td class="num sla-col-subdivider">${formatSlaPct(gSlaDk.pct)}</td>
+              <td class="num">${formatSlaPct(gSlaLk.pct)}</td>
+            ` : ''}
+            <td class="num sla-col-divider">${fmtInt(gOtif.hit)}</td>
+            <td class="num">${fmtInt(gOtif.miss)}</td>
+            <td class="num">${fmtInt(gOtif.total)}</td>
+            <td class="num">${formatSlaPct(gOtif.pct)}</td>
+            ${showCompare ? `
+              <td class="num sla-col-subdivider">${formatSlaPct(gOtifDk.pct)}</td>
+              <td class="num">${formatSlaPct(gOtifLk.pct)}</td>
+            ` : ''}
           </tr>`;
         }
 
@@ -6330,8 +6836,8 @@
         const sk = state.sla.sortKey;
         const dir = state.sla.sortDir === 'desc' ? -1 : 1;
         const sortedDaily = [...filtered].sort((a, b) => {
-          const va = a[sk];
-          const vb = b[sk];
+          const va = getSlaSortValue(a, sk, scopeMeta);
+          const vb = getSlaSortValue(b, sk, scopeMeta);
           const aNull = va === null || va === undefined;
           const bNull = vb === null || vb === undefined;
           if (aNull && bNull) return a.timestamp - b.timestamp;
@@ -6342,41 +6848,64 @@
           return a.timestamp - b.timestamp;
         });
 
+        const dHead = document.getElementById('slaDailyThead');
         const dBody = document.getElementById('slaDailyTableBody');
         const dFoot = document.getElementById('slaDailyTableFoot');
+        document.getElementById('slaDailyTableTitle').textContent = `Detail SLA & OTIF Per Tanggal — ${scopeMeta.label}`;
         document.getElementById('slaDailyTableSubtitle').textContent =
           `Menampilkan ${fmtInt(sortedDaily.length)} tanggal (${fmtInt(activeDays)} hari terisi data aktual)`;
+        if (dHead) dHead.innerHTML = renderSlaTableHeader(scopeMeta, true, hasDkLk);
 
         if (sortedDaily.length === 0) {
-          dBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted)">Tidak ada data tanggal sesuai filter</td></tr>';
+          dBody.innerHTML = `<tr><td colspan="${colSpanTotal}" style="text-align:center;padding:24px;color:var(--text-muted)">Tidak ada data tanggal sesuai filter</td></tr>`;
           dFoot.innerHTML = '';
         } else {
-          dBody.innerHTML = sortedDaily.map((r) => `
-            <tr class="${r.hasData ? '' : 'sla-row-empty'}">
+          dBody.innerHTML = sortedDaily.map((r) => {
+            const sG = r[scopeMeta.slaProp];
+            const oG = r[scopeMeta.otifProp];
+            const isActiveRow = sG.hasData || oG.hasData;
+            return `
+            <tr class="${isActiveRow ? '' : 'sla-row-empty'}">
               <td class="tabular-nums"><strong>${escapeHtml(r.dateLabel)}</strong></td>
               <td>${escapeHtml(r.periodLabel)}</td>
-              <td class="num sla-col-divider">${formatSlaNum(r.slaHit)}</td>
-              <td class="num">${formatSlaNum(r.slaMiss)}</td>
-              <td class="num">${formatSlaNum(r.slaTotal)}</td>
-              <td class="num">${r.slaPct !== null ? `<span class="badge ${slaPctBadgeClass(r.slaPct)}">${formatSlaPct(r.slaPct)}</span>` : '-'}</td>
-              <td class="num sla-col-divider">${formatSlaNum(r.otifHit)}</td>
-              <td class="num">${formatSlaNum(r.otifMiss)}</td>
-              <td class="num">${formatSlaNum(r.otifTotal)}</td>
-              <td class="num">${r.otifPct !== null ? `<span class="badge ${slaPctBadgeClass(r.otifPct)}">${formatSlaPct(r.otifPct)}</span>` : '-'}</td>
-            </tr>
-          `).join('');
+              <td class="num sla-col-divider">${formatSlaNum(sG.hit)}</td>
+              <td class="num">${formatSlaNum(sG.miss)}</td>
+              <td class="num">${formatSlaNum(sG.total)}</td>
+              <td class="num">${sG.pct !== null ? `<span class="badge ${slaPctBadgeClass(sG.pct)}">${formatSlaPct(sG.pct)}</span>` : '-'}</td>
+              ${showCompare ? `
+                <td class="num sla-col-subdivider">${r.slaDk.pct !== null ? formatSlaPct(r.slaDk.pct) : '-'}</td>
+                <td class="num">${r.slaLk.pct !== null ? formatSlaPct(r.slaLk.pct) : '-'}</td>
+              ` : ''}
+              <td class="num sla-col-divider">${formatSlaNum(oG.hit)}</td>
+              <td class="num">${formatSlaNum(oG.miss)}</td>
+              <td class="num">${formatSlaNum(oG.total)}</td>
+              <td class="num">${oG.pct !== null ? `<span class="badge ${slaPctBadgeClass(oG.pct)}">${formatSlaPct(oG.pct)}</span>` : '-'}</td>
+              ${showCompare ? `
+                <td class="num sla-col-subdivider">${r.otifDk.pct !== null ? formatSlaPct(r.otifDk.pct) : '-'}</td>
+                <td class="num">${r.otifLk.pct !== null ? formatSlaPct(r.otifLk.pct) : '-'}</td>
+              ` : ''}
+            </tr>`;
+          }).join('');
 
           dFoot.innerHTML = `<tr>
             <td>TOTAL FILTER</td>
             <td>${fmtInt(activeDays)} hari aktif</td>
-            <td class="num sla-col-divider">${fmtInt(slaHit)}</td>
-            <td class="num">${fmtInt(slaMiss)}</td>
-            <td class="num">${fmtInt(slaTotal)}</td>
-            <td class="num">${formatSlaPct(slaPct)}</td>
-            <td class="num sla-col-divider">${fmtInt(otifHit)}</td>
-            <td class="num">${fmtInt(otifMiss)}</td>
-            <td class="num">${fmtInt(otifTotal)}</td>
-            <td class="num">${formatSlaPct(otifPct)}</td>
+            <td class="num sla-col-divider">${fmtInt(slaTot.hit)}</td>
+            <td class="num">${fmtInt(slaTot.miss)}</td>
+            <td class="num">${fmtInt(slaTot.total)}</td>
+            <td class="num">${formatSlaPct(slaTot.pct)}</td>
+            ${showCompare ? `
+              <td class="num sla-col-subdivider">${formatSlaPct(totals.slaDk.pct)}</td>
+              <td class="num">${formatSlaPct(totals.slaLk.pct)}</td>
+            ` : ''}
+            <td class="num sla-col-divider">${fmtInt(otifTot.hit)}</td>
+            <td class="num">${fmtInt(otifTot.miss)}</td>
+            <td class="num">${fmtInt(otifTot.total)}</td>
+            <td class="num">${formatSlaPct(otifTot.pct)}</td>
+            ${showCompare ? `
+              <td class="num sla-col-subdivider">${formatSlaPct(totals.otifDk.pct)}</td>
+              <td class="num">${formatSlaPct(totals.otifLk.pct)}</td>
+            ` : ''}
           </tr>`;
         }
       }
@@ -7638,7 +8167,25 @@
           state.sla.filters.search = e.target.value;
           renderSlaPage();
         });
+        document.querySelectorAll('#slaScopeTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            state.sla.scope = btn.dataset.slaScope;
+            if (state.sla.chartMode !== 'scope' && state.sla.scope !== 'ALL') {
+              state.sla.chartMode = 'scope';
+            }
+            renderSlaPage();
+          });
+        });
+        document.querySelectorAll('#slaChartModeTabs .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            state.sla.chartMode = btn.dataset.slaMode;
+            renderSlaPage();
+          });
+        });
         document.getElementById('slaResetFilterBtn').addEventListener('click', () => {
+          state.sla.scope = 'ALL';
           state.sla.filters = { periode: 'ALL', dateFrom: '', dateTo: '', status: 'ALL', search: '' };
           document.getElementById('slaFilterPeriode').value = 'ALL';
           document.getElementById('slaFilterDateFrom').value = '';
@@ -7661,17 +8208,17 @@
             renderSlaPage();
           });
         });
-        document.querySelectorAll('#page-sla th[data-sla-sort]').forEach((th) => {
-          th.addEventListener('click', () => {
-            const key = th.getAttribute('data-sla-sort');
-            if (state.sla.sortKey === key) {
-              state.sla.sortDir = state.sla.sortDir === 'asc' ? 'desc' : 'asc';
-            } else {
-              state.sla.sortKey = key;
-              state.sla.sortDir = key === 'timestamp' ? 'asc' : 'desc';
-            }
-            renderSlaPage();
-          });
+        document.getElementById('slaDailyThead').addEventListener('click', (e) => {
+          const th = e.target.closest('th[data-sla-sort]');
+          if (!th) return;
+          const key = th.getAttribute('data-sla-sort');
+          if (state.sla.sortKey === key) {
+            state.sla.sortDir = state.sla.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sla.sortKey = key;
+            state.sla.sortDir = key === 'timestamp' ? 'asc' : 'desc';
+          }
+          renderSlaPage();
         });
         document.getElementById('slaMonthlyTableBody').addEventListener('click', (e) => {
           const tr = e.target.closest('tr[data-sla-month]');
@@ -7684,29 +8231,58 @@
         });
         document.getElementById('exportSlaMonthlyCsvBtn').addEventListener('click', () => {
           const list = state.sla.monthlySummary || [];
+          const fmtC = (g, active) => active > 0 && g && g.total > 0
+            ? [g.hit, g.miss, g.total, g.pct !== null ? `${g.pct.toFixed(2)}%` : '']
+            : ['', '', '', ''];
           downloadCsv(
-            'rekap-bulanan-sla-otif-ndc-ahi-jababeka.csv',
-            ['Bulan', 'Hari Aktif', 'Total Hari', 'SLA HIT', 'SLA MISS', 'SLA TOTAL', 'SLA %', 'OTIF HIT', 'OTIF MISS', 'OTIF TOTAL', 'OTIF %'],
+            'rekap-bulanan-sla-otif-all-dk-lk-ndc-ahi-jababeka.csv',
+            [
+              'Bulan', 'Hari Aktif', 'Total Hari',
+              'SLA ALL HIT', 'SLA ALL MISS', 'SLA ALL TOTAL', 'SLA ALL %',
+              'SLA DK HIT', 'SLA DK MISS', 'SLA DK TOTAL', 'SLA DK %',
+              'SLA LK HIT', 'SLA LK MISS', 'SLA LK TOTAL', 'SLA LK %',
+              'OTIF ALL HIT', 'OTIF ALL MISS', 'OTIF ALL TOTAL', 'OTIF ALL %',
+              'OTIF DK HIT', 'OTIF DK MISS', 'OTIF DK TOTAL', 'OTIF DK %',
+              'OTIF LK HIT', 'OTIF LK MISS', 'OTIF LK TOTAL', 'OTIF LK %'
+            ],
             list.map((m) => [
               m.periodLabel, m.activeDays, m.totalDays,
-              m.activeDays > 0 ? m.slaHit : '', m.activeDays > 0 ? m.slaMiss : '', m.activeDays > 0 ? m.slaTotal : '',
-              m.slaPct !== null ? `${m.slaPct.toFixed(2)}%` : '',
-              m.activeDays > 0 ? m.otifHit : '', m.activeDays > 0 ? m.otifMiss : '', m.activeDays > 0 ? m.otifTotal : '',
-              m.otifPct !== null ? `${m.otifPct.toFixed(2)}%` : ''
+              ...fmtC(m.slaAll, m.activeDays),
+              ...fmtC(m.slaDk, m.activeDays),
+              ...fmtC(m.slaLk, m.activeDays),
+              ...fmtC(m.otifAll, m.activeDays),
+              ...fmtC(m.otifDk, m.activeDays),
+              ...fmtC(m.otifLk, m.activeDays)
             ])
           );
         });
         document.getElementById('exportSlaDailyCsvBtn').addEventListener('click', () => {
           const list = state.sla.filteredRows || [];
+          const fmtR = (g) => [
+            g && g.hit !== null ? g.hit : '',
+            g && g.miss !== null ? g.miss : '',
+            g && g.total !== null ? g.total : '',
+            g && g.pct !== null ? `${g.pct.toFixed(2)}%` : ''
+          ];
           downloadCsv(
-            'detail-harian-sla-otif-ndc-ahi-jababeka.csv',
-            ['Tanggal', 'Bulan', 'SLA HIT', 'SLA MISS', 'SLA TOTAL', 'SLA %', 'OTIF HIT', 'OTIF MISS', 'OTIF TOTAL', 'OTIF %'],
+            'detail-harian-sla-otif-all-dk-lk-ndc-ahi-jababeka.csv',
+            [
+              'Tanggal', 'Bulan',
+              'SLA ALL HIT', 'SLA ALL MISS', 'SLA ALL TOTAL', 'SLA ALL %',
+              'SLA DK HIT', 'SLA DK MISS', 'SLA DK TOTAL', 'SLA DK %',
+              'SLA LK HIT', 'SLA LK MISS', 'SLA LK TOTAL', 'SLA LK %',
+              'OTIF ALL HIT', 'OTIF ALL MISS', 'OTIF ALL TOTAL', 'OTIF ALL %',
+              'OTIF DK HIT', 'OTIF DK MISS', 'OTIF DK TOTAL', 'OTIF DK %',
+              'OTIF LK HIT', 'OTIF LK MISS', 'OTIF LK TOTAL', 'OTIF LK %'
+            ],
             list.map((r) => [
               r.dateLabel, r.periodLabel,
-              r.slaHit !== null ? r.slaHit : '', r.slaMiss !== null ? r.slaMiss : '', r.slaTotal !== null ? r.slaTotal : '',
-              r.slaPct !== null ? `${r.slaPct.toFixed(2)}%` : '',
-              r.otifHit !== null ? r.otifHit : '', r.otifMiss !== null ? r.otifMiss : '', r.otifTotal !== null ? r.otifTotal : '',
-              r.otifPct !== null ? `${r.otifPct.toFixed(2)}%` : ''
+              ...fmtR(r.slaAll),
+              ...fmtR(r.slaDk),
+              ...fmtR(r.slaLk),
+              ...fmtR(r.otifAll),
+              ...fmtR(r.otifDk),
+              ...fmtR(r.otifLk)
             ])
           );
         });
